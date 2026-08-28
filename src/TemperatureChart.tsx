@@ -183,40 +183,35 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
                 <div className="d-flex gap-2 flex-wrap">
                     <button
                         type="button"
-                        className={`btn btn-sm ${visibleSeries.temp ? 'btn-primary' : 'btn-outline-secondary'}`}
-                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        className={`chart-toggle-btn ${visibleSeries.temp ? 'active' : ''}`}
                         onClick={() => setVisibleSeries(prev => ({ ...prev, temp: !prev.temp }))}
                     >
                         🌡️ {unitLabels.temperature}
                     </button>
                     <button
                         type="button"
-                        className={`btn btn-sm ${visibleSeries.precip ? 'btn-info text-white' : 'btn-outline-secondary'}`}
-                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        className={`chart-toggle-btn ${visibleSeries.precip ? 'active' : ''}`}
                         onClick={() => setVisibleSeries(prev => ({ ...prev, precip: !prev.precip }))}
                     >
                         🌧️ {t("precip")}
                     </button>
                     <button
                         type="button"
-                        className={`btn btn-sm ${visibleSeries.wind ? 'btn-success' : 'btn-outline-secondary'}`}
-                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        className={`chart-toggle-btn ${visibleSeries.wind ? 'active' : ''}`}
                         onClick={() => setVisibleSeries(prev => ({ ...prev, wind: !prev.wind }))}
                     >
                         💨 {t("wind")}
                     </button>
                     <button
                         type="button"
-                        className={`btn btn-sm ${visibleSeries.pressure ? 'btn-danger' : 'btn-outline-secondary'}`}
-                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        className={`chart-toggle-btn ${visibleSeries.pressure ? 'active' : ''}`}
                         onClick={() => setVisibleSeries(prev => ({ ...prev, pressure: !prev.pressure }))}
                     >
                         ⏲️ {t("pressure")}
                     </button>
                     <button
                         type="button"
-                        className={`btn btn-sm ${visibleSeries.uv ? 'btn-warning text-dark' : 'btn-outline-secondary'}`}
-                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        className={`chart-toggle-btn ${visibleSeries.uv ? 'active' : ''}`}
                         onClick={() => setVisibleSeries(prev => ({ ...prev, uv: !prev.uv }))}
                     >
                         ☀️ {t("uvIndex")}

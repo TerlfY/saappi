@@ -248,19 +248,17 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
         <Container className={`hourly-forecast-container p-0 ${darkMode ? "dark-mode" : ""}`}>
             {/* View Mode Toggle: Hourly vs 16-Day */}
             <div className="d-flex justify-content-between align-items-center mb-2 px-1">
-                <div className="btn-group btn-group-sm" role="group">
+                <div className="view-toggle-container">
                     <button
                         type="button"
-                        className={`btn ${viewMode === "hourly" ? "btn-primary" : "btn-outline-secondary"}`}
-                        style={{ borderRadius: "20px 0 0 20px", fontSize: "0.8rem", padding: "4px 12px" }}
+                        className={`view-toggle-btn ${viewMode === "hourly" ? "active" : ""}`}
                         onClick={() => setViewMode("hourly")}
                     >
                         ⏱️ {t("hourlyView")}
                     </button>
                     <button
                         type="button"
-                        className={`btn ${viewMode === "daily" ? "btn-primary" : "btn-outline-secondary"}`}
-                        style={{ borderRadius: "0 20px 20px 0", fontSize: "0.8rem", padding: "4px 12px" }}
+                        className={`view-toggle-btn ${viewMode === "daily" ? "active" : ""}`}
                         onClick={() => setViewMode("daily")}
                     >
                         📅 {t("dailyView")}

@@ -198,30 +198,33 @@ const SunDial: React.FC<SunDialProps> = ({
             {/* Sunrise & Sunset Labels */}
             <div className="d-flex justify-content-between px-2 mb-2" style={{ marginTop: "-10px", fontSize: "0.85rem", fontWeight: "500" }}>
                 <div className="text-start">
-                    <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>🌅 {language === "fi" ? "Auringonnousu" : "Sunrise"}</div>
+                    <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>{language === "fi" ? "Auringonnousu" : "Sunrise"}</div>
                     <div>{formatTime(sunrise)}</div>
                 </div>
                 <div className="text-end">
-                    <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>🌇 {language === "fi" ? "Auringonlasku" : "Sunset"}</div>
+                    <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>{language === "fi" ? "Auringonlasku" : "Sunset"}</div>
                     <div>{formatTime(sunset)}</div>
                 </div>
             </div>
 
             {/* Extra Info: Daylight Duration & Moon Phase */}
-            <div className="d-flex justify-content-between align-items-center pt-2 px-1 border-top border-secondary border-opacity-25" style={{ fontSize: "0.8rem" }}>
+            <div className="d-flex justify-content-between px-2 pt-2 sun-dial-extra" style={{ fontSize: "0.85rem", fontWeight: "500", borderTop: "1px solid rgba(0,0,0,0.08)" }}>
                 <div className="text-start">
-                    <span style={{ opacity: 0.7 }}>☀️ {t("daylightDuration")}: </span>
-                    <strong>{durationHours} {language === "fi" ? "t" : "h"} {durationMinutes} min</strong>
-                    {diffMinutes !== null && diffMinutes !== 0 && (
-                        <span className="ms-1" style={{ color: diffMinutes > 0 ? "#28a745" : "#e0a800", fontSize: "0.75rem" }}>
-                            ({diffMinutes > 0 ? `+${diffMinutes}` : `${diffMinutes}`} min {diffMinutes > 0 ? t("daylightLonger") : t("daylightShorter")})
-                        </span>
-                    )}
+                    <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>{t("daylightDuration")}</div>
+                    <div>
+                        {durationHours} {language === "fi" ? "t" : "h"} {durationMinutes} min
+                        {diffMinutes !== null && diffMinutes !== 0 && (
+                            <span style={{ opacity: 0.8, fontSize: "0.75rem", marginLeft: "4px" }}>
+                                ({diffMinutes > 0 ? `+${diffMinutes}` : `${diffMinutes}`} min)
+                            </span>
+                        )}
+                    </div>
                 </div>
                 <div className="text-end">
-                    <span title={`${moon.name} (${moon.illumination}%)`} style={{ cursor: "default" }}>
-                        <span style={{ fontSize: "0.95rem" }}>{moon.icon}</span> <strong>{moon.name}</strong> <span style={{ opacity: 0.75, fontSize: "0.75rem" }}>({moon.illumination}%)</span>
-                    </span>
+                    <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>{t("moonPhase")}</div>
+                    <div>
+                        {moon.icon} {moon.name} <span style={{ opacity: 0.8, fontSize: "0.75rem" }}>({moon.illumination}%)</span>
+                    </div>
                 </div>
             </div>
         </div>

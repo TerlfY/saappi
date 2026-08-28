@@ -170,13 +170,23 @@ const CurrentWeather: React.FC<CurrentWeatherProps> = ({
 
                     if (isFreezingPrecip || isNearFreezingMoist) {
                         return (
-                            <Alert variant="warning" className="py-2 px-3 mb-3 d-flex align-items-center gap-2" style={{ borderRadius: "10px", fontSize: "0.85rem", textAlign: "left" }}>
+                            <div
+                                className="py-2 px-3 mb-3 d-flex align-items-center gap-2"
+                                style={{
+                                    borderRadius: "12px",
+                                    fontSize: "0.85rem",
+                                    textAlign: "left",
+                                    background: "rgba(255, 193, 7, 0.15)",
+                                    border: "1px solid rgba(255, 193, 7, 0.3)",
+                                    backdropFilter: "blur(5px)"
+                                }}
+                            >
                                 <span style={{ fontSize: "1.1rem" }}>⚠️</span>
                                 <div>
                                     <strong>{t("slipperyWarning")}</strong>
-                                    <div style={{ fontSize: "0.75rem", opacity: 0.9 }}>{t("slipperyDesc")}</div>
+                                    <div style={{ fontSize: "0.75rem", opacity: 0.85 }}>{t("slipperyDesc")}</div>
                                 </div>
-                            </Alert>
+                            </div>
                         );
                     }
                     return null;
@@ -303,9 +313,9 @@ const CurrentWeather: React.FC<CurrentWeatherProps> = ({
                         return (
                             <div className="detail-item" style={{ gridColumn: "span 2" }}>
                                 <div className="d-flex justify-content-between align-items-center mb-1">
-                                    <span className="detail-label">🌿 {t("pollen.title")}</span>
+                                    <span className="detail-label">{t("pollen.title")}</span>
                                     {activePollen.length === 0 ? (
-                                        <span className="detail-value text-success" style={{ fontSize: "0.85rem" }}>
+                                        <span className="detail-value text-success" style={{ fontSize: "0.9rem" }}>
                                             {t("pollen.none")}
                                         </span>
                                     ) : null}

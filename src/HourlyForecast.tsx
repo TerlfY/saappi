@@ -369,9 +369,9 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
                                         <div key={`icon-${hourData.time}`} className={`grid-cell icon-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
                                             <OverlayTrigger placement="top" overlay={renderTooltip(code)}>
                                                 <img
-                                                    src={getIcon(code, isDaytime)}
+                                                    src={getIcon(code, isDaytime, hourData.values.cloudCover)}
                                                     alt="weather icon"
-                                                    className="weather-icon-small"
+                                                    className="hourlyIcons"
                                                 />
                                             </OverlayTrigger>
                                         </div>

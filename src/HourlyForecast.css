@@ -209,15 +209,18 @@ body.body-dark-mode .scroll-arrow:hover {
 }
 
 /* Styling Details */
-.hourlyIcons {
+.hourlyIcons,
+.weather-icon-small {
   width: 32px;
   height: 32px;
+  max-width: 32px;
+  max-height: 32px;
   object-fit: contain;
   filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.3));
-  /* Keep contrast */
 }
 
-body.body-dark-mode .hourlyIcons {
+body.body-dark-mode .hourlyIcons,
+body.body-dark-mode .weather-icon-small {
   filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.3));
 }
 

@@ -9,7 +9,7 @@ import {
     ReferenceLine,
     Bar,
 } from "recharts";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Form } from "react-bootstrap";
 import { useUnits } from "./UnitContext";
 import { useLanguage } from "./LanguageContext";
@@ -52,69 +52,74 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
     }, []);
 
     // Format data for Recharts
-    const chartData = data.map((hour) => {
-        const hourStr = hour.time.split("T")[1].slice(0, 2);
-        const hourInt = parseInt(hourStr, 10);
-        const hasValidTemp = typeof hour.values.temperature === "number" && Number.isFinite(hour.values.temperature);
-        const hasValidPrecip = typeof hour.values.precipitation === "number" && Number.isFinite(hour.values.precipitation);
-        const hasValidWind = typeof hour.values.windSpeed === "number" && Number.isFinite(hour.values.windSpeed);
+    const chartData = useMemo(() => {
+        return data.map((hour) => {
+            const hourStr = hour.time.split("T")[1].slice(0, 2);
+            const hourInt = parseInt(hourStr, 10);
+            const hasValidTemp = typeof hour.values.temperature === "number" && Number.isFinite(hour.values.temperature);
+            const hasValidPrecip = typeof hour.values.precipitation === "number" && Number.isFinite(hour.values.precipitation);
+            const hasValidWind = typeof hour.values.windSpeed === "number" && Number.isFinite(hour.values.windSpeed);
 
-        return {
-            time: showAllDays ? hour.time : hourInt, // Use full ISO string for all days to track unique points
-            displayTime: showAllDays ? `${formatDate(hour.time)} ${formatTime(hour.time, { hourOnly: true })}` : `${formatTime(hour.time, { hourOnly: true })}`,
-            fullTime: `${formatDate(hour.time, { includeYear: true })} ${formatTime(hour.time)}`, // For tooltip
-            temp: hasValidTemp ? getTemperature(hour.values.temperature, 1) : null,
-            uvIndex: hour.values.uvIndex ?? null,
-            precipAmount: hasValidPrecip ? hour.values.precipitation : null,
-            windSpeed: hasValidWind ? getSpeed(hour.values.windSpeed) : null,
-        };
-    });
+            return {
+                time: showAllDays ? hour.time : hourInt, // Use full ISO string for all days to track unique points
+                displayTime: showAllDays ? `${formatDate(hour.time)} ${formatTime(hour.time, { hourOnly: true })}` : `${formatTime(hour.time, { hourOnly: true })}`,
+                fullTime: `${formatDate(hour.time, { includeYear: true })} ${formatTime(hour.time)}`, // For tooltip
+                temp: hasValidTemp ? getTemperature(hour.values.temperature, 1) : null,
+                uvIndex: hour.values.uvIndex ?? null,
+                precipAmount: hasValidPrecip ? hour.values.precipitation : null,
+                windSpeed: hasValidWind ? getSpeed(hour.values.windSpeed) : null,
+            };
+        });
+    }, [data, showAllDays, formatDate, formatTime, getTemperature, getSpeed]);
 
     // Calculate current hour in the target timezone
-    let currentHour: number | null = null;
+    const { isToday, currentHour } = useMemo(() => {
+        let hour: number | null = null;
+        let today = false;
 
-    // Check if the data belongs to "today"
-    const isToday = !showAllDays && data.length > 0 && (() => {
-        const dataDate = data[0].time.slice(0, 10);
-        let todayDate = new Date().toISOString().slice(0, 10);
+        if (!showAllDays && data.length > 0) {
+            const dataDate = data[0].time.slice(0, 10);
+            let todayDate = new Date().toISOString().slice(0, 10);
 
-        if (timezone) {
-            try {
-                const formatter = new Intl.DateTimeFormat('sv-SE', {
-                    timeZone: timezone,
-                    year: 'numeric', month: '2-digit', day: '2-digit'
-                });
-                const parts = formatter.formatToParts(new Date());
-                const year = parts.find(p => p.type === 'year')?.value;
-                const month = parts.find(p => p.type === 'month')?.value;
-                const day = parts.find(p => p.type === 'day')?.value;
-                todayDate = `${year}-${month}-${day}`;
-            } catch (e) {
-                console.error("Error formatting today date:", e);
+            if (timezone) {
+                try {
+                    const formatter = new Intl.DateTimeFormat('sv-SE', {
+                        timeZone: timezone,
+                        year: 'numeric', month: '2-digit', day: '2-digit'
+                    });
+                    const parts = formatter.formatToParts(new Date());
+                    const year = parts.find(p => p.type === 'year')?.value;
+                    const month = parts.find(p => p.type === 'month')?.value;
+                    const day = parts.find(p => p.type === 'day')?.value;
+                    todayDate = `${year}-${month}-${day}`;
+                } catch (e) {
+                    console.error("Error formatting today date:", e);
+                }
+            }
+            today = dataDate === todayDate;
+        }
+
+        if (today) {
+            if (timezone) {
+                try {
+                    const formatter = new Intl.DateTimeFormat('en-US', {
+                        timeZone: timezone,
+                        hour: 'numeric',
+                        hour12: false
+                    });
+                    const hourStr = formatter.format(new Date());
+                    hour = parseInt(hourStr, 10);
+                    if (hour === 24) hour = 0;
+                } catch (e) {
+                    console.error("Error calculating chart current hour:", e);
+                }
+            } else {
+                hour = new Date().getHours();
             }
         }
-        return dataDate === todayDate;
-    })();
 
-    if (isToday) {
-        if (timezone) {
-            try {
-                const formatter = new Intl.DateTimeFormat('en-US', {
-                    timeZone: timezone,
-                    hour: 'numeric',
-                    hour12: false
-                });
-                const hourStr = formatter.format(new Date());
-                // Handle "24" as "0" if necessary, but usually it returns 0-23
-                currentHour = parseInt(hourStr, 10);
-                if (currentHour === 24) currentHour = 0;
-            } catch (e) {
-                console.error("Error calculating chart current hour:", e);
-            }
-        } else {
-            currentHour = new Date().getHours();
-        }
-    }
+        return { isToday: today, currentHour: hour };
+    }, [data, showAllDays, timezone]);
 
     // Calculate min and max for gradient offset
     const freezingPoint = unit === "imperial" ? 32 : 0;

@@ -10,6 +10,7 @@
     z-index: 9999;
     /* On top of everything */
     overflow: hidden;
+    contain: strict;
 }
 
 /* Rain Effect */
@@ -20,6 +21,7 @@
     height: 15px;
     top: -20px;
     animation: rain-fall linear infinite;
+    will-change: transform;
 }
 
 @keyframes rain-fall {
@@ -39,6 +41,7 @@
     top: -20px;
     animation: snow-fall linear infinite;
     text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+    will-change: transform;
 }
 
 @keyframes snow-fall {

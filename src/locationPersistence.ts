@@ -5,6 +5,8 @@ import { formatLocationName } from "./utils";
 export interface PersistedLocationRecord {
     id?: number;
     name: string;
+    latitude?: number;
+    longitude?: number;
 }
 
 export interface ResolvedPersistedLocation extends PersistedLocationRecord {
@@ -23,12 +25,14 @@ const fetchLocationMatches = async (name: string) => {
 const sanitizePersistedLocationRecord = (value: unknown): PersistedLocationRecord | null => {
     if (!value || typeof value !== "object") return null;
 
-    const maybeRecord = value as { id?: unknown; name?: unknown };
+    const maybeRecord = value as { id?: unknown; name?: unknown; latitude?: unknown; longitude?: unknown };
     if (typeof maybeRecord.name !== "string" || !maybeRecord.name.trim()) return null;
 
     return {
         id: typeof maybeRecord.id === "number" ? maybeRecord.id : undefined,
         name: maybeRecord.name.trim(),
+        latitude: typeof maybeRecord.latitude === "number" && Number.isFinite(maybeRecord.latitude) ? maybeRecord.latitude : undefined,
+        longitude: typeof maybeRecord.longitude === "number" && Number.isFinite(maybeRecord.longitude) ? maybeRecord.longitude : undefined,
     };
 };
 
@@ -61,6 +65,8 @@ export const serializePersistedLocation = (location: PersistedLocationRecord): s
     JSON.stringify({
         id: location.id,
         name: location.name,
+        latitude: location.latitude,
+        longitude: location.longitude,
     });
 
 export const serializePersistedLocations = (locations: PersistedLocationRecord[]): string =>
@@ -68,12 +74,30 @@ export const serializePersistedLocations = (locations: PersistedLocationRecord[]
         locations.map((location) => ({
             id: location.id,
             name: location.name,
+            latitude: location.latitude,
+            longitude: location.longitude,
         }))
     );
 
 export const resolvePersistedLocation = async (
     storedLocation: PersistedLocationRecord
 ): Promise<ResolvedPersistedLocation | null> => {
+    // Fast path: coordinates already available from persistence
+    if (
+        typeof storedLocation.latitude === "number" &&
+        Number.isFinite(storedLocation.latitude) &&
+        typeof storedLocation.longitude === "number" &&
+        Number.isFinite(storedLocation.longitude)
+    ) {
+        return {
+            id: storedLocation.id,
+            name: storedLocation.name,
+            latitude: storedLocation.latitude,
+            longitude: storedLocation.longitude,
+        };
+    }
+
+    // Fallback path: fetch matches via geocoding API for legacy records
     const matches = await fetchLocationMatches(storedLocation.name);
     if (matches.length === 0) return null;
 

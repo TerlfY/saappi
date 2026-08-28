@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import { Location } from "./types";
 
 const fetchReverseGeocode = async ({ queryKey }: { queryKey: [string, number | undefined, number | undefined] }) => {

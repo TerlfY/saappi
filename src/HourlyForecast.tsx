@@ -182,25 +182,33 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
         return `${value} ${suffix}`;
     };
 
-    const formatDateLabel = (dateStr: string) => {
+    const dateLabels = React.useMemo(() => {
+        try {
+            const formatter = new Intl.DateTimeFormat("sv-SE", {
+                timeZone: timezone || undefined,
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+            });
+            const todayStr = formatter.format(new Date());
+            const tomorrowDate = new Date();
+            tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+            const tomorrowStr = formatter.format(tomorrowDate);
+
+            return { todayStr, tomorrowStr };
+        } catch {
+            return { todayStr: "", tomorrowStr: "" };
+        }
+    }, [timezone]);
+
+    const formatDateLabel = React.useCallback((dateStr: string) => {
+        if (dateStr === dateLabels.todayStr) return t("today");
+        if (dateStr === dateLabels.tomorrowStr) return t("tomorrow");
+
         const date = new Date(dateStr);
-        const formatter = new Intl.DateTimeFormat("sv-SE", {
-            timeZone: timezone || undefined,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-        });
-        const todayStr = formatter.format(new Date());
-        const tomorrowDate = new Date();
-        tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-        const tomorrowStr = formatter.format(tomorrowDate);
-
-        if (dateStr === todayStr) return t("today");
-        if (dateStr === tomorrowStr) return t("tomorrow");
-
         const weekday = date.toLocaleDateString('en-US', { weekday: 'short' });
         return `${weekday} ${formatDate(dateStr)}`;
-    };
+    }, [dateLabels, formatDate, t]);
 
     const scrollToDate = React.useCallback((date: string) => {
         if (onDateChange) onDateChange(date);

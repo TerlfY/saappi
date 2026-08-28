@@ -91,14 +91,14 @@ const fetchWeather = async ({ queryKey }: { queryKey: [string, string, WeatherPa
         };
     }
 
-    // 1. Main Weather Request (Best Match / Auto)
+    // Main Weather Request (Best Match / Auto, includes snow_depth)
     const mainOptions = {
         method: "GET",
         url: `https://api.open-meteo.com/v1/forecast`,
         params: {
             latitude,
             longitude,
-            hourly: "temperature_2m,relativehumidity_2m,apparent_temperature,weathercode,windspeed_10m,windgusts_10m,winddirection_10m,uv_index,cloudcover,precipitation_probability,precipitation,snowfall,is_day",
+            hourly: "temperature_2m,relativehumidity_2m,apparent_temperature,weathercode,windspeed_10m,windgusts_10m,winddirection_10m,uv_index,cloudcover,precipitation_probability,precipitation,snowfall,snow_depth,is_day",
             daily: "weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,precipitation_sum,snowfall_sum",
             timezone: "auto",
             windspeed_unit: "ms",
@@ -106,46 +106,14 @@ const fetchWeather = async ({ queryKey }: { queryKey: [string, string, WeatherPa
         },
     };
 
-    // 2. Snow Depth Request (ICON Model - often more accurate for snow)
-    const snowOptions = {
-        method: "GET",
-        url: `https://api.open-meteo.com/v1/forecast`,
-        params: {
-            latitude,
-            longitude,
-            hourly: "snow_depth",
-            models: "icon_seamless", // Explicitly use ICON for snow
-            timezone: "auto",
-            forecast_days: 16,
-        },
-    };
-
     try {
-        // Run requests in parallel
-        const [mainResponse, snowResponse] = await Promise.all([
-            axios.request(mainOptions),
-            axios.request(snowOptions).catch(e => {
-                console.warn("Snow depth fetch failed, falling back to main:", e);
-                return { data: { hourly: { snow_depth: [] } } }; // Fallback empty
-            })
-        ]);
+        const mainResponse = await axios.request(mainOptions);
 
         // Validate main response
         const parsedData = openMeteoSchema.parse(mainResponse.data);
 
-        // Merge snow depth from ICON into main data
-        if (snowResponse?.data?.hourly?.snow_depth) {
-            // We need to be careful here as parsedData is typed.
-            // We can cast it or just mutate it if we are sure.
-            // Since snow_depth is optional in schema, we can assign it.
-            if (parsedData.hourly) {
-                parsedData.hourly.snow_depth = snowResponse.data.hourly.snow_depth;
-            }
-        }
-
         // Transform to match existing app structure
         return transformOpenMeteoData(parsedData);
-
     } catch (err) {
         console.error("API Fetch Error:", err);
 

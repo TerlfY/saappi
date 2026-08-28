@@ -57,7 +57,7 @@ export const UnitProvider: React.FC<UnitProviderProps> = ({ children }) => {
         return null;
     };
 
-    const getTemperature = (celsius: number | null | undefined, decimals = 0) => {
+    const getTemperature = React.useCallback((celsius: number | null | undefined, decimals = 0) => {
         const safeCelsius = normalizeNumber(celsius);
         if (safeCelsius === null) return null;
         let value = safeCelsius;
@@ -69,9 +69,9 @@ export const UnitProvider: React.FC<UnitProviderProps> = ({ children }) => {
             return parseFloat(value.toFixed(decimals));
         }
         return Math.round(value);
-    };
+    }, [unit]);
 
-    const getSpeed = (ms: number | null | undefined) => {
+    const getSpeed = React.useCallback((ms: number | null | undefined) => {
         const safeMs = normalizeNumber(ms);
         if (safeMs === null) return null;
         if (unit === "imperial") {
@@ -80,9 +80,9 @@ export const UnitProvider: React.FC<UnitProviderProps> = ({ children }) => {
         }
         // m/s
         return Math.round(safeMs);
-    };
+    }, [unit]);
 
-    const getPrecip = (mm: number | null | undefined) => {
+    const getPrecip = React.useCallback((mm: number | null | undefined) => {
         const safeMm = normalizeNumber(mm);
         if (safeMm === null) return null;
         if (unit === "imperial") {
@@ -90,9 +90,9 @@ export const UnitProvider: React.FC<UnitProviderProps> = ({ children }) => {
             return (safeMm / 25.4).toFixed(2);
         }
         return safeMm.toFixed(1); // Keep 1 decimal for mm
-    };
+    }, [unit]);
 
-    const formatDate = (dateStr: string, options: { includeYear?: boolean } = {}) => {
+    const formatDate = React.useCallback((dateStr: string, options: { includeYear?: boolean } = {}) => {
         const date = new Date(dateStr);
         const day = date.getDate();
         const month = date.getMonth() + 1;
@@ -105,9 +105,9 @@ export const UnitProvider: React.FC<UnitProviderProps> = ({ children }) => {
         // Metric
         if (options.includeYear) return `${day}.${month}.${year}`;
         return `${day}.${month}.`;
-    };
+    }, [unit]);
 
-    const formatTime = (dateInput: string | Date, options: { hourOnly?: boolean } = {}) => {
+    const formatTime = React.useCallback((dateInput: string | Date, options: { hourOnly?: boolean } = {}) => {
         const date = new Date(dateInput);
         return date.toLocaleTimeString('en-US', {
             hour: 'numeric',
@@ -115,13 +115,13 @@ export const UnitProvider: React.FC<UnitProviderProps> = ({ children }) => {
             hour12: unit === "imperial",
             hourCycle: unit === "imperial" ? 'h12' : 'h23'
         });
-    };
+    }, [unit]);
 
-    const unitLabels = {
+    const unitLabels = React.useMemo(() => ({
         temperature: unit === "metric" ? "°C" : "°F",
         speed: unit === "metric" ? "m/s" : "mph",
         precip: unit === "metric" ? "mm" : "in",
-    };
+    }), [unit]);
 
     const contextValue = React.useMemo(() => ({
         unit,
@@ -132,7 +132,7 @@ export const UnitProvider: React.FC<UnitProviderProps> = ({ children }) => {
         formatDate,
         formatTime,
         unitLabels
-    }), [unit]);
+    }), [unit, getTemperature, getSpeed, getPrecip, formatDate, formatTime, unitLabels]);
 
     return (
         <UnitContext.Provider value={contextValue}>

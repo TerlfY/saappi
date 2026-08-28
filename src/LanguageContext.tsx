@@ -32,7 +32,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
         }
     }, [language]);
 
-    const t = (key: string): string => {
+    const t = React.useCallback((key: string): string => {
         const keys = key.split('.');
         let value: any = translations[language];
 
@@ -53,7 +53,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
             }
         }
         return value as string;
-    };
+    }, [language]);
 
     const toggleLanguage = () => {
         setLanguage(prev => prev === 'en' ? 'fi' : 'en');
@@ -64,7 +64,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
         setLanguage,
         toggleLanguage,
         t
-    }), [language]);
+    }), [language, t]);
 
     return (
         <LanguageContext.Provider value={contextValue}>

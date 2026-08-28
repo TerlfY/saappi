@@ -158,8 +158,32 @@ const CurrentWeather: React.FC<CurrentWeatherProps> = ({
                     {currentTemp === null ? "—" : `${currentTemp}${unitLabels.temperature}`}
                 </p>
 
+                {/* Slippery road / black ice indicator */}
+                {(() => {
+                    const temp = weatherData.values.temperature;
+                    const code = weatherData.values.weatherCode;
+                    const humidity = weatherData.values.humidity ?? 0;
+                    const precip = weatherData.values.precipitation ?? 0;
+                    const snowfall = weatherData.values.snowfall ?? 0;
+                    const isFreezingPrecip = code !== null && [56, 57, 66, 67].includes(code);
+                    const isNearFreezingMoist = temp !== null && temp >= -3 && temp <= 1.5 && (humidity >= 85 || precip > 0 || snowfall > 0);
+
+                    if (isFreezingPrecip || isNearFreezingMoist) {
+                        return (
+                            <Alert variant="warning" className="py-2 px-3 mb-3 d-flex align-items-center gap-2" style={{ borderRadius: "10px", fontSize: "0.85rem", textAlign: "left" }}>
+                                <span style={{ fontSize: "1.1rem" }}>⚠️</span>
+                                <div>
+                                    <strong>{t("slipperyWarning")}</strong>
+                                    <div style={{ fontSize: "0.75rem", opacity: 0.9 }}>{t("slipperyDesc")}</div>
+                                </div>
+                            </Alert>
+                        );
+                    }
+                    return null;
+                })()}
+
                 {/* Weather Details Grid */}
-                <div className="weather-details-grid mt-4">
+                <div className="weather-details-grid mt-3">
                     <div className="detail-item">
                         <span className="detail-label">{t("feelsLike")}</span>
                         <span className="detail-value">
@@ -189,27 +213,46 @@ const CurrentWeather: React.FC<CurrentWeatherProps> = ({
                                 : `${Math.round(weatherData.values.humidity)}%`}
                         </span>
                     </div>
+                    <div className="detail-item">
+                        <span className="detail-label">{t("dewPoint")}</span>
+                        <span className="detail-value">
+                            {weatherData.values.dewPoint !== null && weatherData.values.dewPoint !== undefined
+                                ? `${getTemperature(weatherData.values.dewPoint)}${unitLabels.temperature}`
+                                : "—"}
+                        </span>
+                    </div>
+                    <div className="detail-item">
+                        <span className="detail-label">{t("pressure")}</span>
+                        <span className="detail-value">
+                            {weatherData.values.surfacePressure !== null && weatherData.values.surfacePressure !== undefined
+                                ? `${Math.round(weatherData.values.surfacePressure)} hPa`
+                                : "—"}
+                        </span>
+                    </div>
+                    <div className="detail-item">
+                        <span className="detail-label">{t("uvIndex")}</span>
+                        <span className="detail-value">{weatherData.values.uvIndex ?? "—"}</span>
+                    </div>
+
                     {weatherData.values.precipitation !== null &&
                         weatherData.values.precipitation !== undefined &&
                         weatherData.values.precipitation > 0 &&
                         (weatherData.values.snowfall ?? 0) === 0 && (
-                        <div className="detail-item">
+                        <div className="detail-item" style={{ gridColumn: "span 2" }}>
                             <span className="detail-label">{t("precip")}</span>
                             <span className="detail-value">
                                 {formatWithSuffix(precipitation, unitLabels.precip)}
                             </span>
                         </div>
                     )}
-                    <div className="detail-item">
-                        <span className="detail-label">{t("uvIndex")}</span>
-                        <span className="detail-value">{weatherData.values.uvIndex ?? "—"}</span>
-                    </div>
+
                     <div className="detail-item" style={{ gridColumn: "span 2", padding: "10px 0" }}>
                         <SunDial
                             sunrise={dailyValues?.sunriseTime}
                             sunset={dailyValues?.sunsetTime}
                             timezone={timezone}
                             isDay={isDay}
+                            daylightDuration={dailyValues?.daylightDuration}
                         />
                     </div>
 
@@ -226,7 +269,6 @@ const CurrentWeather: React.FC<CurrentWeatherProps> = ({
                                 if (aqi > 80) { status = t("aqi.veryPoor"); color = "danger"; }
                                 if (aqi > 100) { status = t("aqi.extremelyPoor"); color = "dark"; }
 
-                                // Invert percentage: 0 AQI (Good) = 100% Bar, 100 AQI (Bad) = 0% Bar
                                 const percentage = Math.max(0, 100 - aqi);
 
                                 return (
@@ -245,6 +287,54 @@ const CurrentWeather: React.FC<CurrentWeatherProps> = ({
                             })()}
                         </div>
                     )}
+
+                    {/* Pollen Forecast Widget */}
+                    {aqiData?.current && (() => {
+                        const pollenTypes = [
+                            { key: "birch", name: t("pollen.birch"), value: aqiData.current.birch_pollen ?? 0, low: 10, mod: 50, high: 200 },
+                            { key: "grass", name: t("pollen.grass"), value: aqiData.current.grass_pollen ?? 0, low: 5, mod: 20, high: 50 },
+                            { key: "alder", name: t("pollen.alder"), value: aqiData.current.alder_pollen ?? 0, low: 10, mod: 50, high: 200 },
+                            { key: "mugwort", name: t("pollen.mugwort"), value: aqiData.current.mugwort_pollen ?? 0, low: 5, mod: 20, high: 50 },
+                            { key: "ragweed", name: t("pollen.ragweed"), value: aqiData.current.ragweed_pollen ?? 0, low: 5, mod: 20, high: 50 },
+                        ];
+
+                        const activePollen = pollenTypes.filter(p => p.value > 0);
+
+                        return (
+                            <div className="detail-item" style={{ gridColumn: "span 2" }}>
+                                <div className="d-flex justify-content-between align-items-center mb-1">
+                                    <span className="detail-label">🌿 {t("pollen.title")}</span>
+                                    {activePollen.length === 0 ? (
+                                        <span className="detail-value text-success" style={{ fontSize: "0.85rem" }}>
+                                            {t("pollen.none")}
+                                        </span>
+                                    ) : null}
+                                </div>
+                                {activePollen.length > 0 ? (
+                                    <div className="d-flex flex-wrap gap-2 mt-1">
+                                        {activePollen.map(p => {
+                                            let badgeColor = "success";
+                                            let levelText = t("pollen.low");
+                                            if (p.value >= p.high) { badgeColor = "danger"; levelText = t("pollen.high"); }
+                                            else if (p.value >= p.mod) { badgeColor = "warning"; levelText = t("pollen.moderate"); }
+                                            else if (p.value >= p.low) { badgeColor = "info"; levelText = t("pollen.low"); }
+
+                                            return (
+                                                <span
+                                                    key={p.key}
+                                                    className={`badge bg-${badgeColor} text-dark bg-opacity-75`}
+                                                    style={{ fontSize: "0.75rem", padding: "4px 8px", borderRadius: "6px" }}
+                                                >
+                                                    {p.name}: {levelText} ({p.value.toFixed(1)})
+                                                </span>
+                                            );
+                                        })}
+                                    </div>
+                                ) : null}
+                            </div>
+                        );
+                    })()}
+
                     {(weatherData.values.snowDepth ?? 0) * 100 >= 1 && (
                         <div className="detail-item" style={{ gridColumn: "span 2" }}>
                             <div className="d-flex justify-content-between align-items-center mb-1">

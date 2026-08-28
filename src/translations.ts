@@ -31,6 +31,39 @@ export interface Translation {
     chartUnavailable: string;
     forecastBasedRisk: string;
     forecastBasedRiskNote: string;
+    hourlyView: string;
+    dailyView: string;
+    pressure: string;
+    dewPoint: string;
+    slipperyWarning: string;
+    slipperyDesc: string;
+    daylightDuration: string;
+    daylightLonger: string;
+    daylightShorter: string;
+    moonPhase: string;
+    moonPhases: {
+        newMoon: string;
+        waxingCrescent: string;
+        firstQuarter: string;
+        waxingGibbous: string;
+        fullMoon: string;
+        waningGibbous: string;
+        lastQuarter: string;
+        waningCrescent: string;
+    };
+    pollen: {
+        title: string;
+        none: string;
+        low: string;
+        moderate: string;
+        high: string;
+        veryHigh: string;
+        alder: string;
+        birch: string;
+        grass: string;
+        mugwort: string;
+        ragweed: string;
+    };
     aqi: {
         good: string;
         fair: string;
@@ -79,6 +112,39 @@ export const translations: Record<string, Translation> = {
         chartUnavailable: "Chart data is unavailable.",
         forecastBasedRisk: "Forecast-based risk",
         forecastBasedRiskNote: "This is derived from forecast thresholds, not an official warning.",
+        hourlyView: "Hourly",
+        dailyView: "16-day Forecast",
+        pressure: "Pressure",
+        dewPoint: "Dew Point",
+        slipperyWarning: "Slippery roads / Black ice risk",
+        slipperyDesc: "Near-freezing temperatures with moisture or freezing precipitation may cause slippery conditions.",
+        daylightDuration: "Daylight",
+        daylightLonger: "longer",
+        daylightShorter: "shorter",
+        moonPhase: "Moon Phase",
+        moonPhases: {
+            newMoon: "New Moon",
+            waxingCrescent: "Waxing Crescent",
+            firstQuarter: "First Quarter",
+            waxingGibbous: "Waxing Gibbous",
+            fullMoon: "Full Moon",
+            waningGibbous: "Waning Gibbous",
+            lastQuarter: "Last Quarter",
+            waningCrescent: "Waning Crescent",
+        },
+        pollen: {
+            title: "Pollen Forecast",
+            none: "None detected",
+            low: "Low",
+            moderate: "Moderate",
+            high: "High",
+            veryHigh: "Very High",
+            alder: "Alder",
+            birch: "Birch",
+            grass: "Grass",
+            mugwort: "Mugwort",
+            ragweed: "Ragweed",
+        },
         aqi: {
             good: "Good",
             fair: "Fair",
@@ -152,6 +218,39 @@ export const translations: Record<string, Translation> = {
         chartUnavailable: "Kaavion tiedot eivät ole saatavilla.",
         forecastBasedRisk: "Ennusteeseen perustuva riski",
         forecastBasedRiskNote: "Tämä on johdettu ennustekynnyksistä, ei virallinen varoitus.",
+        hourlyView: "Tunnit",
+        dailyView: "16 vrk Päiväennuste",
+        pressure: "Ilmanpaine",
+        dewPoint: "Kastepiste",
+        slipperyWarning: "Liukas ajokeli / mustan jään riski",
+        slipperyDesc: "Lämpötilan, kosteuden tai jäätävän sateen yhdistelmä voi aiheuttaa teiden ja jalkakäytävien liukkautta.",
+        daylightDuration: "Päivän pituus",
+        daylightLonger: "valoisampaa",
+        daylightShorter: "lyhyempi",
+        moonPhase: "Kuun vaihe",
+        moonPhases: {
+            newMoon: "Uusikuu",
+            waxingCrescent: "Kasvava sirppi",
+            firstQuarter: "Ensimmäinen neljännes",
+            waxingGibbous: "Kasvava kupera",
+            fullMoon: "Täysikuu",
+            waningGibbous: "Vähenevä kupera",
+            lastQuarter: "Viimeinen neljännes",
+            waningCrescent: "Vähenevä sirppi",
+        },
+        pollen: {
+            title: "Siitepölyennuste",
+            none: "Ei havaittu",
+            low: "Matala",
+            moderate: "Kohtalainen",
+            high: "Korkea",
+            veryHigh: "Erittäin korkea",
+            alder: "Leppä",
+            birch: "Koivu",
+            grass: "Heinä",
+            mugwort: "Pujo",
+            ragweed: "Tuoksukki",
+        },
         aqi: {
             good: "Hyvä",
             fair: "Kohtalainen",

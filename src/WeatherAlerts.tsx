@@ -15,6 +15,7 @@ const alertTranslations: Record<string, Record<string, { headline: string; descr
         heavy_rain: { headline: "Heavy rain likely", description: "Forecast thresholds suggest heavy rainfall." },
         heavy_snow: { headline: "Heavy snow likely", description: "Forecast thresholds suggest heavy snowfall." },
         thunderstorm: { headline: "Thunderstorm likely", description: "Forecast thresholds suggest thunderstorm activity." },
+        slippery_roads: { headline: "Slippery roads / Black ice risk", description: "Near-freezing temperatures with moisture or freezing rain may cause slippery road conditions." },
     },
     fi: {
         extreme_cold: { headline: "Kova pakkanen mahdollinen", description: "Ennustekynnykset viittaavat erittäin kylmiin lämpötiloihin." },
@@ -22,6 +23,7 @@ const alertTranslations: Record<string, Record<string, { headline: string; descr
         heavy_rain: { headline: "Runsas sade mahdollinen", description: "Ennustekynnykset viittaavat rankkasateeseen." },
         heavy_snow: { headline: "Runsas lumi mahdollinen", description: "Ennustekynnykset viittaavat runsaisiin lumisateisiin." },
         thunderstorm: { headline: "Ukkosmyrsky mahdollinen", description: "Ennustekynnykset viittaavat ukkosaktiivisuuteen." },
+        slippery_roads: { headline: "Liukas ajokeli / mustan jään riski", description: "Lämpötilan, kosteuden tai jäätävän sateen yhdistelmä voi aiheuttaa liukkautta teillä ja jalkakäytävillä." },
     },
 };
 

@@ -119,6 +119,22 @@ const fetchAlerts = async (location: Location | null): Promise<WeatherAlert[]> =
                     source: "forecast",
                 });
             }
+
+            // Slippery roads / Black ice
+            const isFreezingRain = [56, 57, 66, 67].includes(weatherCode);
+            const isNearFreezingWithPrecip = temp !== null && temp >= -3 && temp <= 1.5 && (precip > 0.1 || snowfall > 0.1);
+            if ((isFreezingRain || isNearFreezingWithPrecip) && !alerts.some(a => a.event === "slippery_roads")) {
+                alerts.push({
+                    id: `slip-${i}`,
+                    severity: isFreezingRain ? "Severe" : "Moderate",
+                    event: "slippery_roads",
+                    headline: "",
+                    description: "",
+                    onset: data.hourly.time[i],
+                    expires: data.hourly.time[Math.min(i + 8, data.hourly.time.length - 1)],
+                    source: "forecast",
+                });
+            }
         }
 
         return alerts;

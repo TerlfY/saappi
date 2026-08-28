@@ -31,6 +31,8 @@ const transformOpenMeteoData = (data: OpenMeteoResponse): TransformedData => {
             windDirection: data.hourly.winddirection_10m ? data.hourly.winddirection_10m[index] ?? null : null,
             uvIndex: data.hourly.uv_index[index] ?? null,
 
+            dewPoint: getSeriesValue(data.hourly.dew_point_2m, index),
+            surfacePressure: getSeriesValue(data.hourly.surface_pressure, index),
             cloudCover: data.hourly.cloudcover[index] ?? null,
             snowDepth: getSeriesValue(data.hourly.snow_depth, index),
             snowfall: getSeriesValue(data.hourly.snowfall, index),
@@ -48,6 +50,7 @@ const transformOpenMeteoData = (data: OpenMeteoResponse): TransformedData => {
             weatherCode: data.daily.weathercode[index] ?? null,
             sunriseTime: data.daily.sunrise[index],
             sunsetTime: data.daily.sunset[index],
+            daylightDuration: getSeriesValue(data.daily.daylight_duration, index),
             precipitationProbabilityMax: data.daily.precipitation_probability_max ? data.daily.precipitation_probability_max[index] ?? null : null,
             precipitationSum: data.daily.precipitation_sum ? data.daily.precipitation_sum[index] ?? null : null,
             snowfallSum: data.daily.snowfall_sum ? data.daily.snowfall_sum[index] ?? null : null,
@@ -98,8 +101,8 @@ const fetchWeather = async ({ queryKey }: { queryKey: [string, string, WeatherPa
         params: {
             latitude,
             longitude,
-            hourly: "temperature_2m,relativehumidity_2m,apparent_temperature,weathercode,windspeed_10m,windgusts_10m,winddirection_10m,uv_index,cloudcover,precipitation_probability,precipitation,snowfall,snow_depth,is_day",
-            daily: "weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,precipitation_sum,snowfall_sum",
+            hourly: "temperature_2m,relativehumidity_2m,apparent_temperature,dew_point_2m,surface_pressure,weathercode,windspeed_10m,windgusts_10m,winddirection_10m,uv_index,cloudcover,precipitation_probability,precipitation,snowfall,snow_depth,is_day",
+            daily: "weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,precipitation_probability_max,precipitation_sum,snowfall_sum",
             timezone: "auto",
             windspeed_unit: "ms",
             forecast_days: 16,

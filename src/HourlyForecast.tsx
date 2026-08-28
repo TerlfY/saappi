@@ -8,6 +8,8 @@ import { useUnits } from "./UnitContext";
 import { useLanguage } from "./LanguageContext";
 import { WeatherData, DailyForecast } from "./types";
 
+import DailyForecastCards from "./DailyForecastCards";
+
 const HOUR_CELL_WIDTH = 56;
 const HORIZONTAL_SCROLL_STEP = HOUR_CELL_WIDTH * 6;
 
@@ -26,6 +28,7 @@ interface HourlyForecastProps {
 const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, dailyData, loading, error, timezone, activeDate, onDateChange, chart, darkMode }) => {
     const { getTemperature, getSpeed, getPrecip, formatDate, formatTime, unitLabels } = useUnits();
     const { t, language } = useLanguage();
+    const [viewMode, setViewMode] = React.useState<"hourly" | "daily">("hourly");
     const scrollContainerRef = React.useRef<HTMLDivElement>(null);
     const navContainerRef = React.useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = React.useState(false);
@@ -243,195 +246,257 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
 
     return (
         <Container className={`hourly-forecast-container p-0 ${darkMode ? "dark-mode" : ""}`}>
-            <div className="day-navigation-bar mb-2" ref={navContainerRef}>
-                {days.map(day => {
-                    const dayData = dailyData.find(d => d.time === day.date);
-                    const snowSum = dayData?.values?.snowfallSum || 0;
-
-                    return (
-                        <button
-                            key={day.date}
-                            className={`day-nav-item ${effectiveActiveDate === day.date ? 'active' : ''}`}
-                            onClick={() => scrollToDate(day.date)}
-                        >
-                            <div className="d-flex flex-column align-items-center">
-                                <span>{formatDateLabel(day.date)}</span>
-                                {snowSum > 0 && (
-                                    <span style={{ fontSize: "0.75rem", color: "#aaddff", marginTop: "2px" }}>
-                                        ❄️ {snowSum} cm
-                                    </span>
-                                )}
-                            </div>
-                        </button>
-                    );
-                })}
+            {/* View Mode Toggle: Hourly vs 16-Day */}
+            <div className="d-flex justify-content-between align-items-center mb-2 px-1">
+                <div className="btn-group btn-group-sm" role="group">
+                    <button
+                        type="button"
+                        className={`btn ${viewMode === "hourly" ? "btn-primary" : "btn-outline-secondary"}`}
+                        style={{ borderRadius: "20px 0 0 20px", fontSize: "0.8rem", padding: "4px 12px" }}
+                        onClick={() => setViewMode("hourly")}
+                    >
+                        ⏱️ {t("hourlyView")}
+                    </button>
+                    <button
+                        type="button"
+                        className={`btn ${viewMode === "daily" ? "btn-primary" : "btn-outline-secondary"}`}
+                        style={{ borderRadius: "0 20px 20px 0", fontSize: "0.8rem", padding: "4px 12px" }}
+                        onClick={() => setViewMode("daily")}
+                    >
+                        📅 {t("dailyView")}
+                    </button>
+                </div>
             </div>
 
-            <div
-                className={`scroll-container-wrapper ${canScrollLeft ? 'can-scroll-left' : ''} ${canScrollRight ? 'can-scroll-right' : ''}`}
-            >
-                {canScrollLeft && (
-                    <button
-                        className="scroll-arrow scroll-arrow-left"
-                        onClick={() => {
-                            scrollContainerRef.current?.scrollBy({ left: -HORIZONTAL_SCROLL_STEP, behavior: 'smooth' });
-                        }}
-                        aria-label="Scroll left"
-                    >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="15 18 9 12 15 6"></polyline>
-                        </svg>
-                    </button>
-                )}
-                {canScrollRight && (
-                    <button
-                        className="scroll-arrow scroll-arrow-right"
-                        onClick={() => {
-                            scrollContainerRef.current?.scrollBy({ left: HORIZONTAL_SCROLL_STEP, behavior: 'smooth' });
-                        }}
-                        aria-label="Scroll right"
-                    >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </button>
-                )}
-                <div
-                    className="unified-forecast-scroll-container"
-                    ref={scrollContainerRef}
-                    onScroll={updateScrollIndicators}
-                >
-                    <div
-                        className="unified-forecast-grid"
-                        style={{
-                            '--total-hours': visibleHours.length,
-                            '--hour-cell-width': `${HOUR_CELL_WIDTH}px`,
-                        } as React.CSSProperties}
-                    >
-                        {/* Row 1: Hours */}
-                        {visibleHours.map((hourData) => {
-                            const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
-                            const isPast = currentHourIso && hourData.time < currentHourIso;
+            {viewMode === "daily" ? (
+                <DailyForecastCards
+                    dailyData={dailyData}
+                    activeDate={effectiveActiveDate}
+                    onDateSelect={(date) => {
+                        scrollToDate(date);
+                        setViewMode("hourly");
+                    }}
+                    timezone={timezone}
+                    darkMode={darkMode}
+                />
+            ) : (
+                <>
+                    <div className="day-navigation-bar mb-2" ref={navContainerRef}>
+                        {days.map(day => {
+                            const dayData = dailyData.find(d => d.time === day.date);
+                            const snowSum = dayData?.values?.snowfallSum || 0;
 
                             return (
-                                <div key={`time-${hourData.time}`} className={`grid-cell time-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                    {formatTime(hourData.time, { hourOnly: true })}
-                                </div>
-                            );
-                        })}
-
-                        {/* Row 3: Icons */}
-                        {visibleHours.map((hourData) => {
-                            const isDay = getIsDaytime(hourData.time);
-                            const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
-                            const isPast = currentHourIso && hourData.time < currentHourIso;
-
-                            return (
-                                <div key={`icon-${hourData.time}`} className={`grid-cell icon-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                    {hourData.values.weatherCode !== null && hourData.values.weatherCode !== undefined ? (
-                                        <OverlayTrigger placement="top" delay={{ show: 250, hide: 400 }} overlay={renderTooltip(hourData.values.weatherCode)}>
-                                            <img
-                                                className="hourlyIcons"
-                                                src={getIcon(hourData.values.weatherCode, isDay, hourData.values.cloudCover)}
-                                                alt="Weather Icon"
-                                            />
-                                        </OverlayTrigger>
-                                    ) : (
-                                        <span aria-label={t("hourlyDataUnavailable")}>—</span>
-                                    )}
-                                </div>
-                            );
-                        })}
-
-                        {/* Row 3: Temperature */}
-                        {visibleHours.map((hourData) => {
-                            const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
-                            const isPast = currentHourIso && hourData.time < currentHourIso;
-
-                            return (
-                                <div key={`temp-${hourData.time}`} className={`grid-cell temp-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                    {formatWithSuffix(getTemperature(hourData.values.temperature), unitLabels.temperature)}
-                                </div>
-                            );
-                        })}
-
-                        {/* Row 4: Wind */}
-                        {visibleHours.map((hourData) => {
-                            const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
-                            const isPast = currentHourIso && hourData.time < currentHourIso;
-
-                            return (
-                                <div key={`wind-${hourData.time}`} className={`grid-cell wind-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
+                                <button
+                                    key={day.date}
+                                    className={`day-nav-item ${effectiveActiveDate === day.date ? 'active' : ''}`}
+                                    onClick={() => scrollToDate(day.date)}
+                                >
                                     <div className="d-flex flex-column align-items-center">
-                                        <span
-                                            className="wind-arrow"
-                                            style={{ transform: `rotate(${hourData.values.windDirection ?? 0}deg)` }}
-                                        >
-                                            ↓
-                                        </span>
-                                        <span className="wind-speed" style={{ fontSize: "0.8rem" }}>
-                                            {formatWithSuffix(getSpeed(hourData.values.windSpeed), unitLabels.speed)} <span style={{ fontSize: "0.6rem" }}>{unitLabels.speed}</span>
-                                        </span>
-                                    </div>
-                                </div>
-                            );
-                        })}
-
-                        {/* Row 5: Precipitation (Combined Prob & Amount) */}
-                        {visibleHours.map((hourData) => {
-                            const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
-                            const isPast = currentHourIso && hourData.time < currentHourIso;
-                            const amount = hourData.values.precipitation;
-                            const prob = hourData.values.precipitationProbability;
-                            const snowAmount = hourData.values.snowfall ?? 0;
-
-                            return (
-                                <div key={`precip-${hourData.time}`} className={`grid-cell precip-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                    <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%", gap: "2px" }}>
-                                        {amount !== null && amount !== undefined && amount > 0 && snowAmount === 0 ? (
-                                            <OverlayTrigger
-                                                placement="top"
-                                                overlay={(props) => (
-                                                    <Tooltip id={`prob-tooltip-${hourData.time}`} {...props}>
-                                                        💧 {prob ?? "—"}%
-                                                    </Tooltip>
-                                                )}
-                                            >
-                                                <span className="precip-amount" style={{ fontSize: "0.75rem", color: "#aaddff", fontWeight: 500, cursor: "help", borderBottom: (prob ?? 0) > 0 ? "1px dotted rgba(170, 221, 255, 0.5)" : "none" }}>
-                                                    {formatWithSuffix(getPrecip(amount), unitLabels.precip)}
-                                                </span>
-                                            </OverlayTrigger>
-                                        ) : (
-                                            prob !== null && prob !== undefined && prob >= 20 && snowAmount === 0 && (
-                                                <span className="precip-prob">💧{prob}%</span>
-                                            )
-                                        )}
-                                    </div>
-                                </div>
-                            );
-                        })}
-
-                        {/* Row 6: Snowfall (Conditional) */}
-                        {visibleHours.some(h => (h.values.snowfall ?? 0) > 0) && visibleHours.map((hourData) => {
-                            const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
-                            const isPast = currentHourIso && hourData.time < currentHourIso;
-                            const amount = hourData.values.snowfall ?? 0;
-
-                            return (
-                                <div key={`snow-${hourData.time}`} className={`grid-cell snow-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                    <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%" }}>
-                                        {amount > 0 && (
-                                            <span className="snow-amount" style={{ fontSize: "0.7rem", color: "#ffffff" }}>
-                                                {amount} cm
+                                        <span>{formatDateLabel(day.date)}</span>
+                                        {snowSum > 0 && (
+                                            <span style={{ fontSize: "0.75rem", color: "#aaddff", marginTop: "2px" }}>
+                                                ❄️ {snowSum} cm
                                             </span>
                                         )}
                                     </div>
-                                </div>
+                                </button>
                             );
                         })}
                     </div>
-                </div>
-            </div>
+
+                    <div
+                        className={`scroll-container-wrapper ${canScrollLeft ? 'can-scroll-left' : ''} ${canScrollRight ? 'can-scroll-right' : ''}`}
+                    >
+                        {canScrollLeft && (
+                            <button
+                                className="scroll-arrow scroll-arrow-left"
+                                onClick={() => {
+                                    scrollContainerRef.current?.scrollBy({ left: -HORIZONTAL_SCROLL_STEP, behavior: 'smooth' });
+                                }}
+                                aria-label="Scroll left"
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                            </button>
+                        )}
+                        {canScrollRight && (
+                            <button
+                                className="scroll-arrow scroll-arrow-right"
+                                onClick={() => {
+                                    scrollContainerRef.current?.scrollBy({ left: HORIZONTAL_SCROLL_STEP, behavior: 'smooth' });
+                                }}
+                                aria-label="Scroll right"
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+                        )}
+                        <div
+                            className="unified-forecast-scroll-container"
+                            ref={scrollContainerRef}
+                            onScroll={updateScrollIndicators}
+                        >
+                            <div
+                                className="unified-forecast-grid"
+                                style={{
+                                    '--total-hours': visibleHours.length,
+                                    '--hour-cell-width': `${HOUR_CELL_WIDTH}px`,
+                                } as React.CSSProperties}
+                            >
+                                {/* Row 1: Hours */}
+                                {visibleHours.map((hourData) => {
+                                    const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
+                                    const isPast = currentHourIso && hourData.time < currentHourIso;
+
+                                    return (
+                                        <div key={`time-${hourData.time}`} className={`grid-cell time-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
+                                            <span className="hour-label">{formatTime(hourData.time, { hourOnly: true })}</span>
+                                        </div>
+                                    );
+                                })}
+
+                                {/* Row 2: Weather Icons */}
+                                {visibleHours.map((hourData) => {
+                                    const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
+                                    const isPast = currentHourIso && hourData.time < currentHourIso;
+                                    const code = hourData.values.weatherCode ?? 0;
+                                    const isDaytime = getIsDaytime(hourData.time);
+
+                                    return (
+                                        <div key={`icon-${hourData.time}`} className={`grid-cell icon-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
+                                            <OverlayTrigger placement="top" overlay={renderTooltip(code)}>
+                                                <img
+                                                    src={getIcon(code, isDaytime)}
+                                                    alt="weather icon"
+                                                    className="weather-icon-small"
+                                                />
+                                            </OverlayTrigger>
+                                        </div>
+                                    );
+                                })}
+
+                                {/* Row 3: Temperatures */}
+                                {visibleHours.map((hourData) => {
+                                    const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
+                                    const isPast = currentHourIso && hourData.time < currentHourIso;
+                                    const temp = hourData.values.temperature;
+
+                                    return (
+                                        <div key={`temp-${hourData.time}`} className={`grid-cell temp-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
+                                            <span className="temp-value">
+                                                {temp !== null && temp !== undefined ? `${getTemperature(temp)}${unitLabels.temperature}` : "—"}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
+
+                                {/* Row 4: Wind Direction and Speed */}
+                                {visibleHours.map((hourData) => {
+                                    const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
+                                    const isPast = currentHourIso && hourData.time < currentHourIso;
+                                    const speed = hourData.values.windSpeed;
+                                    const direction = hourData.values.windDirection;
+                                    const gusts = hourData.values.windGusts;
+
+                                    const renderWindTooltip = (props: any) => (
+                                        <Tooltip id={`wind-tooltip-${hourData.time}`} {...props}>
+                                            {t("gusts")}: {gusts !== null && gusts !== undefined ? `${getSpeed(gusts)} ${unitLabels.speed}` : "—"}
+                                        </Tooltip>
+                                    );
+
+                                    return (
+                                        <div key={`wind-${hourData.time}`} className={`grid-cell wind-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
+                                            <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%" }}>
+                                                {direction !== null && direction !== undefined && (
+                                                    <div
+                                                        className="wind-arrow-container"
+                                                        style={{
+                                                            transform: `rotate(${direction}deg)`,
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            justifyContent: "center",
+                                                            width: "18px",
+                                                            height: "18px",
+                                                            marginBottom: "2px",
+                                                            color: "currentColor",
+                                                            opacity: 0.8
+                                                        }}
+                                                    >
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                            <line x1="12" y1="19" x2="12" y2="5"></line>
+                                                            <polyline points="5 12 12 5 19 12"></polyline>
+                                                        </svg>
+                                                    </div>
+                                                )}
+                                                <OverlayTrigger placement="bottom" overlay={renderWindTooltip}>
+                                                    <span className="wind-speed" style={{ fontSize: "0.75rem", fontWeight: 600, cursor: "help" }}>
+                                                        {speed !== null && speed !== undefined ? getSpeed(speed) : "—"}
+                                                    </span>
+                                                </OverlayTrigger>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+
+                                {/* Row 5: Rain / Precipitation */}
+                                {visibleHours.map((hourData) => {
+                                    const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
+                                    const isPast = currentHourIso && hourData.time < currentHourIso;
+                                    const amount = hourData.values.precipitation;
+                                    const prob = hourData.values.precipitationProbability;
+                                    const snowAmount = hourData.values.snowfall ?? 0;
+
+                                    const renderPrecipTooltip = (props: any) => (
+                                        <Tooltip id={`precip-tooltip-${hourData.time}`} {...props}>
+                                            {(prob ?? 0) > 0 ? `${prob}%` : t("precip")}
+                                        </Tooltip>
+                                    );
+
+                                    return (
+                                        <div key={`precip-${hourData.time}`} className={`grid-cell precip-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
+                                            <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%" }}>
+                                                {amount !== null && amount !== undefined && amount > 0 && snowAmount === 0 ? (
+                                                    <OverlayTrigger placement="bottom" overlay={renderPrecipTooltip}>
+                                                        <span className="precip-amount" style={{ fontSize: "0.75rem", color: "#aaddff", fontWeight: 500, cursor: "help", borderBottom: (prob ?? 0) > 0 ? "1px dotted rgba(170, 221, 255, 0.5)" : "none" }}>
+                                                            {formatWithSuffix(getPrecip(amount), unitLabels.precip)}
+                                                        </span>
+                                                    </OverlayTrigger>
+                                                ) : (
+                                                    prob !== null && prob !== undefined && prob >= 20 && snowAmount === 0 && (
+                                                        <span className="precip-prob">💧{prob}%</span>
+                                                    )
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+
+                                {/* Row 6: Snowfall (Conditional) */}
+                                {visibleHours.some(h => (h.values.snowfall ?? 0) > 0) && visibleHours.map((hourData) => {
+                                    const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
+                                    const isPast = currentHourIso && hourData.time < currentHourIso;
+                                    const amount = hourData.values.snowfall ?? 0;
+
+                                    return (
+                                        <div key={`snow-${hourData.time}`} className={`grid-cell snow-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
+                                            <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%" }}>
+                                                {amount > 0 && (
+                                                    <span className="snow-amount" style={{ fontSize: "0.7rem", color: "#ffffff" }}>
+                                                        {amount} cm
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
 
             {/* Chart Section */}
             {chart && (

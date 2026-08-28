@@ -9,7 +9,7 @@ const fetchAirQuality = async ({ queryKey }: { queryKey: [string, Location | nul
     const { latitude, longitude } = location;
 
     const response = await axios.get(
-        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi,us_aqi&timezone=auto`
+        `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi,us_aqi,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,ragweed_pollen&timezone=auto`
     );
 
     return response.data;

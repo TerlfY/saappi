@@ -26,7 +26,7 @@ interface TemperatureChartProps {
 const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, timezone, showAllDays, onToggleShowAllDays }) => {
     const { getTemperature, getSpeed, unitLabels, unit, formatDate, formatTime } = useUnits();
     const { t } = useLanguage();
-    const [visibleSeries, setVisibleSeries] = useState({ temp: true, uv: false, precip: false, wind: false });
+    const [visibleSeries, setVisibleSeries] = useState({ temp: true, precip: false, wind: false, pressure: false, uv: false });
     const chartContainerRef = useRef<HTMLDivElement>(null);
     const [chartSize, setChartSize] = useState({ width: 0, height: 0 });
 
@@ -59,6 +59,7 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
             const hasValidTemp = typeof hour.values.temperature === "number" && Number.isFinite(hour.values.temperature);
             const hasValidPrecip = typeof hour.values.precipitation === "number" && Number.isFinite(hour.values.precipitation);
             const hasValidWind = typeof hour.values.windSpeed === "number" && Number.isFinite(hour.values.windSpeed);
+            const hasValidPressure = typeof hour.values.surfacePressure === "number" && Number.isFinite(hour.values.surfacePressure);
 
             return {
                 time: showAllDays ? hour.time : hourInt, // Use full ISO string for all days to track unique points
@@ -68,6 +69,7 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
                 uvIndex: hour.values.uvIndex ?? null,
                 precipAmount: hasValidPrecip ? hour.values.precipitation : null,
                 windSpeed: hasValidWind ? getSpeed(hour.values.windSpeed) : null,
+                pressure: hasValidPressure ? Math.round(hour.values.surfacePressure!) : null,
             };
         });
     }, [data, showAllDays, formatDate, formatTime, getTemperature, getSpeed]);
@@ -152,67 +154,73 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
     // Custom tick formatter for X-axis
     const formatXAxis = (tickItem: unknown) => {
         if (showAllDays) {
-            // tickItem is ISO string
             const date = new Date(String(tickItem));
             const hour = date.getHours();
-            // Show date label only at noon (12:00) to reduce clutter
             if (hour === 12) {
                 return formatDate(String(tickItem));
             }
             return "";
         }
-        // tickItem is hourInt
         const d = new Date();
-        d.setHours(tickItem, 0, 0, 0);
+        d.setHours(Number(tickItem), 0, 0, 0);
         return formatTime(d, { hourOnly: true });
     };
 
     return (
         <div style={{ width: "100%", minWidth: 0 }}>
-            <div className="d-flex justify-content-between align-items-center mb-2 px-2 flex-wrap">
-                {/* Zoom Toggle */}
+            <div className="d-flex justify-content-between align-items-center mb-2 px-1 flex-wrap gap-2">
+                {/* 16 Days / 1 Day Toggle */}
                 <Form.Check
                     type="switch"
                     id="zoom-switch"
                     label={showAllDays ? "16 Days" : "1 Day"}
                     checked={showAllDays}
                     onChange={onToggleShowAllDays}
-                    style={{ color: darkMode ? "#ccc" : "#333", fontSize: "0.9rem", fontWeight: "bold" }}
+                    style={{ color: darkMode ? "#ccc" : "#333", fontSize: "0.85rem", fontWeight: "bold" }}
                 />
 
-                <div className="d-flex gap-3 flex-wrap">
-                    <Form.Check
-                        type="switch"
-                        id="temp-switch"
-                        label="Temp"
-                        checked={visibleSeries.temp}
-                        onChange={(e) => setVisibleSeries(prev => ({ ...prev, temp: e.target.checked }))}
-                        style={{ color: darkMode ? "#ccc" : "#333", fontSize: "0.9rem" }}
-                    />
-                    <Form.Check
-                        type="switch"
-                        id="precip-switch"
-                        label="Rain"
-                        checked={visibleSeries.precip}
-                        onChange={(e) => setVisibleSeries(prev => ({ ...prev, precip: e.target.checked }))}
-                        style={{ color: darkMode ? "#ccc" : "#333", fontSize: "0.9rem" }}
-                    />
-                    <Form.Check
-                        type="switch"
-                        id="wind-switch"
-                        label="Wind"
-                        checked={visibleSeries.wind}
-                        onChange={(e) => setVisibleSeries(prev => ({ ...prev, wind: e.target.checked }))}
-                        style={{ color: darkMode ? "#ccc" : "#333", fontSize: "0.9rem" }}
-                    />
-                    <Form.Check
-                        type="switch"
-                        id="uv-switch"
-                        label="UV"
-                        checked={visibleSeries.uv}
-                        onChange={(e) => setVisibleSeries(prev => ({ ...prev, uv: e.target.checked }))}
-                        style={{ color: darkMode ? "#ccc" : "#333", fontSize: "0.9rem" }}
-                    />
+                {/* Metric Series Toggle Pills */}
+                <div className="d-flex gap-2 flex-wrap">
+                    <button
+                        type="button"
+                        className={`btn btn-sm ${visibleSeries.temp ? 'btn-primary' : 'btn-outline-secondary'}`}
+                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        onClick={() => setVisibleSeries(prev => ({ ...prev, temp: !prev.temp }))}
+                    >
+                        🌡️ {unitLabels.temperature}
+                    </button>
+                    <button
+                        type="button"
+                        className={`btn btn-sm ${visibleSeries.precip ? 'btn-info text-white' : 'btn-outline-secondary'}`}
+                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        onClick={() => setVisibleSeries(prev => ({ ...prev, precip: !prev.precip }))}
+                    >
+                        🌧️ {t("precip")}
+                    </button>
+                    <button
+                        type="button"
+                        className={`btn btn-sm ${visibleSeries.wind ? 'btn-success' : 'btn-outline-secondary'}`}
+                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        onClick={() => setVisibleSeries(prev => ({ ...prev, wind: !prev.wind }))}
+                    >
+                        💨 {t("wind")}
+                    </button>
+                    <button
+                        type="button"
+                        className={`btn btn-sm ${visibleSeries.pressure ? 'btn-danger' : 'btn-outline-secondary'}`}
+                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        onClick={() => setVisibleSeries(prev => ({ ...prev, pressure: !prev.pressure }))}
+                    >
+                        ⏲️ {t("pressure")}
+                    </button>
+                    <button
+                        type="button"
+                        className={`btn btn-sm ${visibleSeries.uv ? 'btn-warning text-dark' : 'btn-outline-secondary'}`}
+                        style={{ fontSize: "0.75rem", padding: "2px 8px", borderRadius: "12px" }}
+                        onClick={() => setVisibleSeries(prev => ({ ...prev, uv: !prev.uv }))}
+                    >
+                        ☀️ {t("uvIndex")}
+                    </button>
                 </div>
             </div>
             <div ref={chartContainerRef} style={{ width: "100%", height: 260, minWidth: 0, minHeight: 260 }}>
@@ -248,7 +256,7 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
                             tickLine={false}
                             axisLine={false}
                             tickFormatter={formatXAxis}
-                            interval={showAllDays ? 11 : 0} // Show fewer ticks in 16-day view
+                            interval={showAllDays ? 11 : 0}
                         />
                         {visibleSeries.temp && (
                             <YAxis
@@ -269,6 +277,14 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
                             <YAxis
                                 yAxisId="right_wind"
                                 orientation="right"
+                                hide
+                            />
+                        )}
+                        {visibleSeries.pressure && (
+                            <YAxis
+                                yAxisId="right_pressure"
+                                orientation="right"
+                                domain={['dataMin - 5', 'dataMax + 5']}
                                 hide
                             />
                         )}
@@ -296,19 +312,20 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
                                 if (payload && payload.length > 0) {
                                     return payload[0].payload.fullTime;
                                 }
-                                return label;
+                                return String(label);
                             }}
                             cursor={{ stroke: axisColor, strokeWidth: 1, strokeDasharray: "5 5" }}
                             formatter={(value, name) => {
                                 if (name === "temp") return [value === null || value === undefined ? "—" : `${value}${unitLabels.temperature}`, "Temperature"];
-                                if (name === "uvIndex") return [value === null || value === undefined ? "—" : value, "UV Index"];
+                                if (name === "uvIndex") return [value === null || value === undefined ? "—" : value, t("uvIndex")];
                                 if (name === "precipAmount") {
                                     return [
                                         value === null || value === undefined ? "—" : `${value} ${unitLabels.precip}`,
-                                        "Precipitation",
+                                        t("precip"),
                                     ];
                                 }
-                                if (name === "windSpeed") return [value === null || value === undefined ? "—" : `${value} ${unitLabels.speed}`, "Wind Speed"];
+                                if (name === "windSpeed") return [value === null || value === undefined ? "—" : `${value} ${unitLabels.speed}`, t("wind")];
+                                if (name === "pressure") return [value === null || value === undefined ? "—" : `${value} hPa`, t("pressure")];
                                 return [value, name];
                             }}
                         />
@@ -318,7 +335,7 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
                                 type="monotone"
                                 dataKey="temp"
                                 stroke="url(#splitColor)"
-                                strokeWidth={showAllDays ? 2 : 3} // Thinner line for more data
+                                strokeWidth={showAllDays ? 2 : 3}
                                 fillOpacity={1}
                                 fill="url(#splitFill)"
                                 activeDot={{ r: 6, strokeWidth: 0, fill: "url(#splitColor)" }}
@@ -330,7 +347,7 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
                                 yAxisId="right_precip"
                                 dataKey="precipAmount"
                                 fill="#2196F3"
-                                barSize={10}
+                                barSize={showAllDays ? 4 : 10}
                                 radius={[2, 2, 0, 0]}
                             />
                         )}
@@ -343,6 +360,17 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({ data, darkMode, tim
                                 strokeWidth={2}
                                 dot={false}
                                 activeDot={{ r: 4, fill: "#009688" }}
+                            />
+                        )}
+                        {visibleSeries.pressure && (
+                            <Line
+                                yAxisId="right_pressure"
+                                type="monotone"
+                                dataKey="pressure"
+                                stroke="#E91E63"
+                                strokeWidth={2}
+                                dot={false}
+                                activeDot={{ r: 4, fill: "#E91E63" }}
                             />
                         )}
                         {visibleSeries.uv && (

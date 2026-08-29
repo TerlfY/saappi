@@ -92,9 +92,7 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                             <div className="text-start">
                                 <div><strong>{getWeatherDescription(code, language)}</strong></div>
                                 {precipSum !== null && precipSum !== undefined && precipSum > 0 ? (
-                                    <div>{t("precip")}: {precipSum.toFixed(1)} mm {precipProb ? `(${precipProb}%)` : ""}</div>
-                                ) : precipProb ? (
-                                    <div>{t("precip")}: {precipProb}%</div>
+                                    <div>{t("precip")}: {precipSum.toFixed(1)} mm</div>
                                 ) : null}
                             </div>
                         </Tooltip>
@@ -133,8 +131,6 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                                     <span className="daily-precip-amount">{precipSum.toFixed(1)} mm</span>
                                 ) : snowSum !== null && snowSum !== undefined && snowSum > 0 ? (
                                     <span className="daily-snow-prob">{snowSum} cm</span>
-                                ) : precipProb !== null && precipProb !== undefined && precipProb >= 30 ? (
-                                    <span className="daily-precip-prob">{precipProb}%</span>
                                 ) : null}
                             </div>
 

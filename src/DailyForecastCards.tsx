@@ -89,7 +89,12 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
 
                     const tooltip = (props: any) => (
                         <Tooltip id={`daily-tip-${day.time}`} {...props}>
-                            {getWeatherDescription(code, language)}
+                            <div className="text-start">
+                                <div><strong>{getWeatherDescription(code, language)}</strong></div>
+                                {precipProb ? (
+                                    <div>{t("precip")}: {precipProb}% {precipSum !== null && precipSum !== undefined && precipSum > 0 ? `(${precipSum.toFixed(1)} mm)` : ""}</div>
+                                ) : null}
+                            </div>
                         </Tooltip>
                     );
 
@@ -107,14 +112,14 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                                 }
                             }}
                         >
-                            {/* Day and Date */}
+                            {/* 1. Day and Date */}
                             <div className="daily-day-column">
                                 <span className="daily-day-name">{formatDayName(day.time)}</span>
                                 <span className="daily-date-label">{formatDate(day.time)}</span>
                             </div>
 
-                            {/* Weather Icon & Precipitation Stack */}
-                            <div className="daily-weather-column">
+                            {/* 2. Weather Icon & Precipitation Probability */}
+                            <div className="daily-icon-column">
                                 <OverlayTrigger placement="top" overlay={tooltip}>
                                     <img
                                         src={getIcon(code, true)}
@@ -122,38 +127,33 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                                         className="daily-weather-icon"
                                     />
                                 </OverlayTrigger>
-                                <div className="daily-precip-info">
-                                    {precipProb !== null && precipProb !== undefined && precipProb >= 15 ? (
-                                        <>
-                                            <span className="daily-precip-prob">💧{precipProb}%</span>
-                                            {precipSum !== null && precipSum !== undefined && precipSum >= 0.1 ? (
-                                                <span className="daily-precip-amount">{precipSum.toFixed(1)}mm</span>
-                                            ) : null}
-                                        </>
-                                    ) : snowSum !== null && snowSum !== undefined && snowSum > 0 ? (
-                                        <span className="daily-snow-badge">❄️{snowSum}cm</span>
-                                    ) : null}
-                                </div>
+                                {precipProb !== null && precipProb !== undefined && precipProb >= 15 ? (
+                                    <span className="daily-precip-prob">{precipProb}%</span>
+                                ) : snowSum !== null && snowSum !== undefined && snowSum > 0 ? (
+                                    <span className="daily-snow-prob">{snowSum}cm</span>
+                                ) : null}
                             </div>
 
-                            {/* Temperature Range Bar */}
-                            <div className="daily-temp-column">
-                                <span className="daily-min-temp">
-                                    {minT !== null ? `${getTemperature(minT)}${unitLabels.temperature}` : "—"}
-                                </span>
-                                <div className="daily-temp-bar-bg">
-                                    <div
-                                        className="daily-temp-bar-fill"
-                                        style={{
-                                            left: `${leftPercent}%`,
-                                            width: `${barWidth}%`,
-                                        }}
-                                    />
-                                </div>
-                                <span className="daily-max-temp">
-                                    {maxT !== null ? `${getTemperature(maxT)}${unitLabels.temperature}` : "—"}
-                                </span>
+                            {/* 3. Min Temperature */}
+                            <span className="daily-min-temp">
+                                {minT !== null ? `${getTemperature(minT)}${unitLabels.temperature}` : "—"}
+                            </span>
+
+                            {/* 4. Temperature Range Bar */}
+                            <div className="daily-temp-bar-bg">
+                                <div
+                                    className="daily-temp-bar-fill"
+                                    style={{
+                                        left: `${leftPercent}%`,
+                                        width: `${barWidth}%`,
+                                    }}
+                                />
                             </div>
+
+                            {/* 5. Max Temperature */}
+                            <span className="daily-max-temp">
+                                {maxT !== null ? `${getTemperature(maxT)}${unitLabels.temperature}` : "—"}
+                            </span>
                         </div>
                     );
                 })}

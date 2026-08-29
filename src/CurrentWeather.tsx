@@ -329,11 +329,40 @@ const CurrentWeather: React.FC<CurrentWeatherProps> = ({
                                             else if (p.value >= p.mod) { badgeColor = "warning"; levelText = t("pollen.moderate"); }
                                             else if (p.value >= p.low) { badgeColor = "info"; levelText = t("pollen.low"); }
 
+                                            const badgeStyles: Record<string, React.CSSProperties> = {
+                                                danger: {
+                                                    background: darkMode ? "rgba(220, 53, 69, 0.25)" : "rgba(220, 53, 69, 0.15)",
+                                                    border: darkMode ? "1px solid rgba(220, 53, 69, 0.5)" : "1px solid rgba(220, 53, 69, 0.3)",
+                                                    color: darkMode ? "#ea868f" : "#842029"
+                                                },
+                                                warning: {
+                                                    background: darkMode ? "rgba(255, 193, 7, 0.25)" : "rgba(255, 193, 7, 0.15)",
+                                                    border: darkMode ? "1px solid rgba(255, 193, 7, 0.5)" : "1px solid rgba(255, 193, 7, 0.3)",
+                                                    color: darkMode ? "#ffda6a" : "#664d03"
+                                                },
+                                                info: {
+                                                    background: darkMode ? "rgba(13, 202, 240, 0.25)" : "rgba(13, 202, 240, 0.15)",
+                                                    border: darkMode ? "1px solid rgba(13, 202, 240, 0.5)" : "1px solid rgba(13, 202, 240, 0.3)",
+                                                    color: darkMode ? "#6edff6" : "#055160"
+                                                },
+                                                success: {
+                                                    background: darkMode ? "rgba(25, 135, 84, 0.25)" : "rgba(25, 135, 84, 0.15)",
+                                                    border: darkMode ? "1px solid rgba(25, 135, 84, 0.5)" : "1px solid rgba(25, 135, 84, 0.3)",
+                                                    color: darkMode ? "#75b798" : "#0f5132"
+                                                }
+                                            };
+
                                             return (
                                                 <span
                                                     key={p.key}
-                                                    className={`badge bg-${badgeColor} text-dark bg-opacity-75`}
-                                                    style={{ fontSize: "0.75rem", padding: "4px 8px", borderRadius: "6px" }}
+                                                    style={{
+                                                        fontSize: "0.75rem",
+                                                        padding: "3px 8px",
+                                                        borderRadius: "10px",
+                                                        fontWeight: 600,
+                                                        backdropFilter: "blur(4px)",
+                                                        ...badgeStyles[badgeColor]
+                                                    }}
                                                 >
                                                     {p.name}: {levelText} ({p.value.toFixed(1)})
                                                 </span>

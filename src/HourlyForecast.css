@@ -196,10 +196,37 @@ body.body-dark-mode .scroll-arrow:hover {
 
 .precip-cell {
   grid-row: 5;
-  font-size: 0.8rem;
-  min-height: 48px;
-  /* Taller to fit both prob and amount */
-  padding-bottom: 4px;
+  font-size: 0.75rem;
+  min-height: 44px;
+  padding: 2px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.precip-prob-text {
+  color: #004085;
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+body.body-dark-mode .precip-prob-text {
+  color: #0dcaf0;
+}
+
+.precip-amount-text {
+  font-size: 0.7rem;
+  color: #004085;
+  opacity: 0.85;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+body.body-dark-mode .precip-amount-text {
+  color: #aaddff;
 }
 
 .snow-cell {

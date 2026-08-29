@@ -113,8 +113,8 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                                 <span className="daily-date-label">{formatDate(day.time)}</span>
                             </div>
 
-                            {/* Weather Icon */}
-                            <div className="daily-icon-column">
+                            {/* Weather Icon & Precipitation Stack */}
+                            <div className="daily-weather-column">
                                 <OverlayTrigger placement="top" overlay={tooltip}>
                                     <img
                                         src={getIcon(code, true)}
@@ -122,20 +122,18 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                                         className="daily-weather-icon"
                                     />
                                 </OverlayTrigger>
-                            </div>
-
-                            {/* Rain / Snow Info */}
-                            <div className="daily-precip-column">
-                                {precipProb !== null && precipProb !== undefined && precipProb >= 15 ? (
-                                    <span className="daily-precip-prob" title={`${t("precip")}: ${precipSum ?? 0} mm`}>
-                                        💧 {precipProb}%
-                                        {precipSum && precipSum > 0.5 ? ` (${precipSum.toFixed(1)}mm)` : ""}
-                                    </span>
-                                ) : snowSum && snowSum > 0 ? (
-                                    <span className="daily-snow-badge">
-                                        ❄️ {snowSum} cm
-                                    </span>
-                                ) : null}
+                                <div className="daily-precip-info">
+                                    {precipProb !== null && precipProb !== undefined && precipProb >= 15 ? (
+                                        <>
+                                            <span className="daily-precip-prob">💧{precipProb}%</span>
+                                            {precipSum !== null && precipSum !== undefined && precipSum >= 0.1 ? (
+                                                <span className="daily-precip-amount">{precipSum.toFixed(1)}mm</span>
+                                            ) : null}
+                                        </>
+                                    ) : snowSum !== null && snowSum !== undefined && snowSum > 0 ? (
+                                        <span className="daily-snow-badge">❄️{snowSum}cm</span>
+                                    ) : null}
+                                </div>
                             </div>
 
                             {/* Temperature Range Bar */}

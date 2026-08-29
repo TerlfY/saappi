@@ -65,7 +65,7 @@ const CurrentWeather: React.FC<CurrentWeatherProps> = ({
     // 3. Handle No Data/Initial State
     if (!weatherData?.values) {
         return (
-            <div className="flex justify-content-center align-items-center h-full">
+            <div className="flex justify-center items-center h-full">
                 <p>{t("weatherDataUnavailable")}</p>
             </div>
         );

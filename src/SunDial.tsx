@@ -129,7 +129,7 @@ const SunDial: React.FC<SunDialProps> = ({
     const moon = getMoonPhaseInfo(new Date(), t);
 
     return (
-        <div className="sun-dial-container" style={{ width: "100%", textAlign: "center", position: "relative" }}>
+        <div className="sun-dial-container w-full text-center relative">
             <div style={{ position: "relative", height: "60px", overflow: "hidden" }}>
                 <svg viewBox="0 0 100 60" width="100%" height="100%" preserveAspectRatio="xMidYMax">
                     <defs>
@@ -196,20 +196,20 @@ const SunDial: React.FC<SunDialProps> = ({
             </div>
 
             {/* Sunrise & Sunset Labels */}
-            <div className="d-flex justify-content-between px-2 mb-2" style={{ marginTop: "-10px", fontSize: "0.85rem", fontWeight: "500" }}>
-                <div className="text-start">
+            <div className="flex justify-between items-center px-2 mb-2" style={{ marginTop: "-10px", fontSize: "0.85rem", fontWeight: "500" }}>
+                <div className="text-left">
                     <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>{language === "fi" ? "Auringonnousu" : "Sunrise"}</div>
                     <div>{formatTime(sunrise)}</div>
                 </div>
-                <div className="text-end">
+                <div className="text-right">
                     <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>{language === "fi" ? "Auringonlasku" : "Sunset"}</div>
                     <div>{formatTime(sunset)}</div>
                 </div>
             </div>
 
             {/* Extra Info: Daylight Duration & Moon Phase */}
-            <div className="d-flex justify-content-between px-2 pt-2 sun-dial-extra" style={{ fontSize: "0.85rem", fontWeight: "500", borderTop: "1px solid rgba(0,0,0,0.08)" }}>
-                <div className="text-start">
+            <div className="flex justify-between items-center px-2 pt-2 sun-dial-extra" style={{ fontSize: "0.85rem", fontWeight: "500", borderTop: "1px solid rgba(0,0,0,0.08)" }}>
+                <div className="text-left">
                     <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>{t("daylightDuration")}</div>
                     <div>
                         {durationHours} {language === "fi" ? "t" : "h"} {durationMinutes} min
@@ -220,7 +220,7 @@ const SunDial: React.FC<SunDialProps> = ({
                         )}
                     </div>
                 </div>
-                <div className="text-end">
+                <div className="text-right">
                     <div style={{ fontSize: "0.7rem", opacity: 0.7 }}>{t("moonPhase")}</div>
                     <div>
                         {moon.icon} {moon.name} <span style={{ opacity: 0.8, fontSize: "0.75rem" }}>({moon.illumination}%)</span>

@@ -91,8 +91,10 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                         <Tooltip id={`daily-tip-${day.time}`} {...props}>
                             <div className="text-start">
                                 <div><strong>{getWeatherDescription(code, language)}</strong></div>
-                                {precipProb ? (
-                                    <div>{t("precip")}: {precipProb}% {precipSum !== null && precipSum !== undefined && precipSum > 0 ? `(${precipSum.toFixed(1)} mm)` : ""}</div>
+                                {precipSum !== null && precipSum !== undefined && precipSum > 0 ? (
+                                    <div>{t("precip")}: {precipSum.toFixed(1)} mm {precipProb ? `(${precipProb}%)` : ""}</div>
+                                ) : precipProb ? (
+                                    <div>{t("precip")}: {precipProb}%</div>
                                 ) : null}
                             </div>
                         </Tooltip>
@@ -118,7 +120,7 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                                 <span className="daily-date-label">{formatDate(day.time)}</span>
                             </div>
 
-                            {/* 2. Weather Icon & Precipitation Probability */}
+                            {/* 2. Weather Icon & Precipitation Amount */}
                             <div className="daily-icon-column">
                                 <OverlayTrigger placement="top" overlay={tooltip}>
                                     <img
@@ -127,10 +129,12 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                                         className="daily-weather-icon"
                                     />
                                 </OverlayTrigger>
-                                {precipProb !== null && precipProb !== undefined && precipProb >= 15 ? (
-                                    <span className="daily-precip-prob">{precipProb}%</span>
+                                {precipSum !== null && precipSum !== undefined && precipSum >= 0.1 ? (
+                                    <span className="daily-precip-amount">{precipSum.toFixed(1)} mm</span>
                                 ) : snowSum !== null && snowSum !== undefined && snowSum > 0 ? (
-                                    <span className="daily-snow-prob">{snowSum}cm</span>
+                                    <span className="daily-snow-prob">{snowSum} cm</span>
+                                ) : precipProb !== null && precipProb !== undefined && precipProb >= 30 ? (
+                                    <span className="daily-precip-prob">{precipProb}%</span>
                                 ) : null}
                             </div>
 

@@ -439,29 +439,42 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
                                     );
                                 })}
 
-                                {/* Row 5: Precipitation (Probability & Amount) */}
+                                {/* Row 5: Rain / Precipitation Amount (mm) */}
                                 {visibleHours.map((hourData) => {
                                     const isCurrent = currentHourIso && hourData.time.startsWith(currentHourIso.slice(0, 13));
                                     const isPast = currentHourIso && hourData.time < currentHourIso;
                                     const amount = hourData.values.precipitation;
                                     const prob = hourData.values.precipitationProbability;
                                     const snowAmount = hourData.values.snowfall ?? 0;
-                                    const hasPrecip = (prob !== null && prob !== undefined && prob >= 15) || (amount !== null && amount !== undefined && amount > 0);
+                                    const isRaining = amount !== null && amount !== undefined && amount > 0;
+                                    const hasShowerRisk = !isRaining && prob !== null && prob !== undefined && prob >= 30;
+
+                                    const renderPrecipTooltip = (props: any) => (
+                                        <Tooltip id={`precip-tooltip-${hourData.time}`} {...props}>
+                                            <div className="text-start">
+                                                <div><strong>{t("precip")}</strong>: {isRaining ? formatWithSuffix(getPrecip(amount), unitLabels.precip) : "0 mm"}</div>
+                                                {prob !== null && prob !== undefined && prob > 0 && (
+                                                    <div>{t("precipProb") ?? "Sateen todennäköisyys"}: {prob}%</div>
+                                                )}
+                                            </div>
+                                        </Tooltip>
+                                    );
 
                                     return (
                                         <div key={`precip-${hourData.time}`} className={`grid-cell precip-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                            <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%", gap: "2px" }}>
-                                                {hasPrecip && snowAmount === 0 ? (
-                                                    <>
-                                                        {prob !== null && prob !== undefined && prob >= 15 ? (
-                                                            <span className="precip-prob-text">💧{prob}%</span>
-                                                        ) : null}
-                                                        {amount !== null && amount !== undefined && amount > 0 ? (
-                                                            <span className="precip-amount-text">
-                                                                {formatWithSuffix(getPrecip(amount), unitLabels.precip)}
-                                                            </span>
-                                                        ) : null}
-                                                    </>
+                                            <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%" }}>
+                                                {isRaining && snowAmount === 0 ? (
+                                                    <OverlayTrigger placement="bottom" overlay={renderPrecipTooltip}>
+                                                        <span className="precip-amount-text" style={{ cursor: "help" }}>
+                                                            {formatWithSuffix(getPrecip(amount), unitLabels.precip)}
+                                                        </span>
+                                                    </OverlayTrigger>
+                                                ) : hasShowerRisk && snowAmount === 0 ? (
+                                                    <OverlayTrigger placement="bottom" overlay={renderPrecipTooltip}>
+                                                        <span className="precip-prob-text" style={{ cursor: "help" }}>
+                                                            ({prob}%)
+                                                        </span>
+                                                    </OverlayTrigger>
                                                 ) : null}
                                             </div>
                                         </div>

@@ -99,7 +99,7 @@ body.body-dark-mode .daily-weather-icon {
     filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.3));
 }
 
-.daily-precip-prob {
+.daily-precip-amount {
     font-size: 0.72rem;
     font-weight: 700;
     color: #004085;
@@ -107,8 +107,21 @@ body.body-dark-mode .daily-weather-icon {
     white-space: nowrap;
 }
 
-body.body-dark-mode .daily-precip-prob {
+body.body-dark-mode .daily-precip-amount {
     color: #0dcaf0;
+}
+
+.daily-precip-prob {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #004085;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0.85;
+}
+
+body.body-dark-mode .daily-precip-prob {
+    color: #6ea8fe;
 }
 
 .daily-snow-prob {

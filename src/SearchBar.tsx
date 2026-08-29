@@ -1,5 +1,4 @@
 import React, { useRef, useEffect } from "react";
-import { Form, Spinner } from "react-bootstrap";
 import { formatLocationName } from "./utils";
 import "./SearchBar.css";
 import { useLanguage } from "./LanguageContext";
@@ -89,12 +88,12 @@ const SearchBar: React.FC<SearchBarProps> = ({
 
     return (
         <div className="search-bar-container">
-            <Form className="position-relative w-100" onSubmit={onSubmit}>
+            <form className="relative w-full" onSubmit={onSubmit}>
                 <div className="search-input-wrapper">
                     <input
                         ref={inputRef}
                         type="text"
-                        className="search-input form-control"
+                        className="search-input"
                         placeholder={t("searchPlaceholder")}
                         value={value}
                         onChange={onChange}
@@ -107,7 +106,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                     {/* Right Action (Spinner or Clear Button) */}
                     <div className="search-action">
                         {loading ? (
-                            <Spinner animation="border" size="sm" variant="secondary" />
+                            <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin opacity-60"></div>
                         ) : value ? (
                             <button
                                 type="button"
@@ -146,7 +145,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
                     /* Favorites Dropdown */
                     isFocused && !value && favorites && favorites.length > 0 && (
                         <div className="suggestions-dropdown">
-                            <div className="dropdown-header px-3 py-2 text-muted small">{t("favorites")}</div>
+                            <div className="dropdown-header px-3 py-2 text-muted text-xs opacity-75 font-semibold">{t("favorites")}</div>
                             {favorites.map((fav, index) => (
                                 <div
                                     key={`fav-${fav.latitude}-${fav.longitude}`}
@@ -157,14 +156,14 @@ const SearchBar: React.FC<SearchBarProps> = ({
                                         inputRef.current?.blur();
                                     }}
                                 >
-                                    <span className="me-2">★</span>
+                                    <span className="mr-2 text-amber-400">★</span>
                                     {fav.name}
                                 </div>
                             ))}
                         </div>
                     )
                 )}
-            </Form>
+            </form>
 
             {/* Error Message */}
             {error && <div className="search-error">{error}</div>}

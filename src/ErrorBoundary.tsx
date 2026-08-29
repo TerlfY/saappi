@@ -1,5 +1,4 @@
 import React, { ErrorInfo, ReactNode } from "react";
-import { Container, Alert } from "react-bootstrap";
 
 interface ErrorBoundaryProps {
     children: ReactNode;
@@ -29,18 +28,24 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
     render() {
         if (this.state.hasError) {
             return (
-                <Container className="mt-5">
-                    <Alert variant="danger">
-                        <Alert.Heading>Something went wrong</Alert.Heading>
-                        <p>
-                            {this.state.error && this.state.error.toString()}
-                        </p>
-                        <hr />
-                        <pre style={{ whiteSpace: "pre-wrap" }}>
-                            {this.state.errorInfo && this.state.errorInfo.componentStack}
+                <div className="max-w-xl mx-auto mt-12 p-6 rounded-2xl bg-red-500/10 border border-red-500/30 text-left backdrop-blur-md">
+                    <h2 className="text-xl font-bold text-red-500 mb-2">Something went wrong</h2>
+                    <p className="text-sm opacity-90 mb-4">
+                        {this.state.error && this.state.error.toString()}
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => window.location.reload()}
+                        className="px-4 py-2 bg-red-600 text-white rounded-lg font-semibold text-sm hover:bg-red-700 transition-colors"
+                    >
+                        Reload Page
+                    </button>
+                    {this.state.errorInfo && (
+                        <pre className="mt-4 p-3 bg-black/40 rounded-lg text-xs overflow-x-auto text-red-200" style={{ whiteSpace: "pre-wrap" }}>
+                            {this.state.errorInfo.componentStack}
                         </pre>
-                    </Alert>
-                </Container>
+                    )}
+                </div>
             );
         }
 

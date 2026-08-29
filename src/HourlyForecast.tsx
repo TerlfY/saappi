@@ -1,5 +1,4 @@
 import React from "react";
-import { Container, OverlayTrigger, Tooltip } from "react-bootstrap";
 import { getIcon } from "./WeatherIcons";
 import { getWeatherDescription } from "./weatherDescriptions";
 import "./HourlyForecast.css";
@@ -240,14 +239,14 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [availableDates, effectiveActiveDate, scrollToDate]);
 
-    if (loading) return <Container className="d-flex justify-content-center align-items-center" style={{ height: "100%" }}><p>{t("loading")}</p></Container>;
-    if (error) return <Container className="d-flex justify-content-center align-items-center" style={{ height: "100%" }}><p>{t("hourlyDataUnavailable")}</p></Container>;
-    if (!hourlyData || hourlyData.length === 0) return <Container className="d-flex justify-content-center align-items-center" style={{ height: "100%" }}><p>{t("hourlyDataUnavailable")}</p></Container>;
+    if (loading) return <div className="flex justify-center items-center h-full"><p>{t("loading")}</p></div>;
+    if (error) return <div className="flex justify-center items-center h-full"><p>{t("hourlyDataUnavailable")}</p></div>;
+    if (!hourlyData || hourlyData.length === 0) return <div className="flex justify-center items-center h-full"><p>{t("hourlyDataUnavailable")}</p></div>;
 
     return (
-        <Container className={`hourly-forecast-container p-0 ${darkMode ? "dark-mode" : ""}`}>
+        <div className={`hourly-forecast-container p-0 ${darkMode ? "dark-mode" : ""}`}>
             {/* View Mode Toggle: Hourly vs 16-Day */}
-            <div className="d-flex justify-content-between align-items-center mb-2 px-1">
+            <div className="flex justify-between items-center mb-2 px-1">
                 <div className="view-toggle-container">
                     <button
                         type="button"
@@ -290,7 +289,7 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
                                     className={`day-nav-item ${effectiveActiveDate === day.date ? 'active' : ''}`}
                                     onClick={() => scrollToDate(day.date)}
                                 >
-                                    <div className="d-flex flex-column align-items-center">
+                                    <div className="flex flex-col items-center">
                                         <span>{formatDateLabel(day.date)}</span>
                                         {snowSum > 0 && (
                                             <span style={{ fontSize: "0.75rem", color: "#aaddff", marginTop: "2px" }}>
@@ -365,13 +364,12 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
 
                                     return (
                                         <div key={`icon-${hourData.time}`} className={`grid-cell icon-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                            <OverlayTrigger placement="top" overlay={renderTooltip(code)}>
-                                                <img
-                                                    src={getIcon(code, isDaytime, hourData.values.cloudCover)}
-                                                    alt="weather icon"
-                                                    className="hourlyIcons"
-                                                />
-                                            </OverlayTrigger>
+                                            <img
+                                                src={getIcon(code, isDaytime, hourData.values.cloudCover)}
+                                                alt="weather icon"
+                                                className="hourlyIcons"
+                                                title={getWeatherDescription(code, language)}
+                                            />
                                         </div>
                                     );
                                 })}
@@ -399,15 +397,9 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
                                     const direction = hourData.values.windDirection;
                                     const gusts = hourData.values.windGusts;
 
-                                    const renderWindTooltip = (props: any) => (
-                                        <Tooltip id={`wind-tooltip-${hourData.time}`} {...props}>
-                                            {t("gusts")}: {gusts !== null && gusts !== undefined ? `${getSpeed(gusts)} ${unitLabels.speed}` : "—"}
-                                        </Tooltip>
-                                    );
-
                                     return (
                                         <div key={`wind-${hourData.time}`} className={`grid-cell wind-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                            <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%" }}>
+                                            <div className="flex flex-col items-center justify-center h-full">
                                                 {direction !== null && direction !== undefined && (
                                                     <div
                                                         className="wind-arrow-container"
@@ -429,11 +421,12 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
                                                         </svg>
                                                     </div>
                                                 )}
-                                                <OverlayTrigger placement="bottom" overlay={renderWindTooltip}>
-                                                    <span className="wind-speed" style={{ fontSize: "0.75rem", fontWeight: 600, cursor: "help" }}>
-                                                        {speed !== null && speed !== undefined ? getSpeed(speed) : "—"}
-                                                    </span>
-                                                </OverlayTrigger>
+                                                <span
+                                                    className="wind-speed text-xs font-semibold cursor-help"
+                                                    title={`${t("gusts")}: ${gusts !== null && gusts !== undefined ? `${getSpeed(gusts)} ${unitLabels.speed}` : "—"}`}
+                                                >
+                                                    {speed !== null && speed !== undefined ? getSpeed(speed) : "—"}
+                                                </span>
                                             </div>
                                         </div>
                                     );
@@ -447,23 +440,16 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
                                     const snowAmount = hourData.values.snowfall ?? 0;
                                     const isRaining = amount !== null && amount !== undefined && amount > 0;
 
-                                    const renderPrecipTooltip = (props: any) => (
-                                        <Tooltip id={`precip-tooltip-${hourData.time}`} {...props}>
-                                            <div className="text-start">
-                                                <div><strong>{t("precip")}</strong>: {isRaining ? formatWithSuffix(getPrecip(amount), unitLabels.precip) : "0 mm"}</div>
-                                            </div>
-                                        </Tooltip>
-                                    );
-
                                     return (
                                         <div key={`precip-${hourData.time}`} className={`grid-cell precip-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                            <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%" }}>
+                                            <div className="flex flex-col items-center justify-center h-full">
                                                 {isRaining && snowAmount === 0 ? (
-                                                    <OverlayTrigger placement="bottom" overlay={renderPrecipTooltip}>
-                                                        <span className="precip-amount-text" style={{ cursor: "help" }}>
-                                                            {formatWithSuffix(getPrecip(amount), unitLabels.precip)}
-                                                        </span>
-                                                    </OverlayTrigger>
+                                                    <span
+                                                        className="precip-amount-text cursor-help"
+                                                        title={`${t("precip")}: ${formatWithSuffix(getPrecip(amount), unitLabels.precip)}`}
+                                                    >
+                                                        {formatWithSuffix(getPrecip(amount), unitLabels.precip)}
+                                                    </span>
                                                 ) : null}
                                             </div>
                                         </div>
@@ -478,10 +464,10 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
 
                                     return (
                                         <div key={`snow-${hourData.time}`} className={`grid-cell snow-cell ${isCurrent ? 'current' : ''} ${isPast ? 'past' : ''}`}>
-                                            <div className="d-flex flex-column align-items-center justify-content-center" style={{ height: "100%" }}>
+                                            <div className="flex flex-col items-center justify-center h-full">
                                                 {amount > 0 && (
                                                     <span className="snow-amount" style={{ fontSize: "0.7rem", color: "#ffffff" }}>
-                                                        {amount} cm
+                                                        ❄️ {amount} cm
                                                     </span>
                                                 )}
                                             </div>
@@ -500,7 +486,7 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
                     {chart}
                 </div>
             )}
-        </Container>
+        </div>
     );
 }, (prevProps, nextProps) => {
     // Custom comparison function for React.memo

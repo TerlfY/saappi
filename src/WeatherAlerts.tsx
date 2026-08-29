@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Alert, Badge } from "react-bootstrap";
 import { WeatherAlert } from "./useWeatherAlerts";
 import { useLanguage } from "./LanguageContext";
 
@@ -27,12 +26,12 @@ const alertTranslations: Record<string, Record<string, { headline: string; descr
     },
 };
 
-const severityConfig: Record<string, { variant: string; icon: string }> = {
-    Minor: { variant: "info", icon: "ℹ️" },
-    Moderate: { variant: "warning", icon: "⚠️" },
-    Severe: { variant: "danger", icon: "🟠" },
-    Extreme: { variant: "danger", icon: "🔴" },
-    Unknown: { variant: "secondary", icon: "❓" },
+const severityConfig: Record<string, { bg: string; border: string; text: string; icon: string }> = {
+    Minor: { bg: "rgba(13, 202, 240, 0.15)", border: "rgba(13, 202, 240, 0.3)", text: "#0dcaf0", icon: "ℹ️" },
+    Moderate: { bg: "rgba(255, 193, 7, 0.15)", border: "rgba(255, 193, 7, 0.3)", text: "#ffc107", icon: "⚠️" },
+    Severe: { bg: "rgba(253, 126, 20, 0.18)", border: "rgba(253, 126, 20, 0.4)", text: "#fd7e14", icon: "🟠" },
+    Extreme: { bg: "rgba(220, 53, 69, 0.2)", border: "rgba(220, 53, 69, 0.4)", text: "#dc3545", icon: "🔴" },
+    Unknown: { bg: "rgba(108, 117, 125, 0.15)", border: "rgba(108, 117, 125, 0.3)", text: "#adb5bd", icon: "❓" },
 };
 
 const formatAlertTime = (isoString: string, timezone: string, locale: string) => {
@@ -63,7 +62,7 @@ const WeatherAlerts: React.FC<WeatherAlertsProps> = ({ alerts, timezone }) => {
     };
 
     return (
-        <div className="weather-alerts-container mb-3">
+        <div className="weather-alerts-container mb-3 flex flex-col gap-2">
             {visibleAlerts.map(alert => {
                 const config = severityConfig[alert.severity] || severityConfig.Unknown;
                 const trans = alertTranslations[language]?.[alert.event] || alertTranslations.en[alert.event];
@@ -72,30 +71,39 @@ const WeatherAlerts: React.FC<WeatherAlertsProps> = ({ alerts, timezone }) => {
                 const locale = language === "en" ? "en-US" : "fi-FI";
 
                 return (
-                    <Alert
+                    <div
                         key={alert.id}
-                        variant={config.variant}
-                        dismissible
-                        onClose={() => handleDismiss(alert.id)}
-                        className="d-flex align-items-start gap-2 mb-2"
+                        className="flex items-start justify-between gap-2 p-3 text-left"
                         style={{
+                            background: config.bg,
+                            border: `1px solid ${config.border}`,
                             backdropFilter: "blur(10px)",
                             borderRadius: "12px",
                             fontSize: "0.9rem",
                             animation: "slideDown 0.3s ease-out",
                         }}
                     >
-                        <div className="flex-grow-1">
-                            <div className="d-flex align-items-center gap-2 flex-wrap">
+                        <div className="flex-1">
+                            <div className="flex items-center gap-2 flex-wrap mb-1">
                                 <span aria-hidden="true">{config.icon}</span>
                                 <strong>{headline}</strong>
-                                <Badge bg="secondary">{t("forecastBasedRisk")}</Badge>
+                                <span className="text-xs px-2 py-0.5 rounded-full bg-white/20 font-medium">
+                                    {t("forecastBasedRisk")}
+                                </span>
                             </div>
-                            <div className="text-muted" style={{ fontSize: "0.8rem" }}>
+                            <div className="opacity-80 text-xs leading-relaxed">
                                 {description} {t("forecastBasedRiskNote")} {formatAlertTime(alert.onset, timezone, locale)} → {formatAlertTime(alert.expires, timezone, locale)}
                             </div>
                         </div>
-                    </Alert>
+                        <button
+                            type="button"
+                            onClick={() => handleDismiss(alert.id)}
+                            className="p-1 text-sm opacity-60 hover:opacity-100 transition-opacity"
+                            aria-label="Close"
+                        >
+                            ✕
+                        </button>
+                    </div>
                 );
             })}
         </div>

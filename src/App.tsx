@@ -1,19 +1,6 @@
-import { lazy, Suspense, useMemo, useEffect, useState } from "react";
-import {
-    Container,
-    Row,
-    Col,
-    Navbar,
-    Button,
-    Alert,
-    OverlayTrigger,
-    Tooltip,
-    Spinner,
-} from "react-bootstrap";
+import React, { lazy, Suspense, useMemo, useEffect, useState } from "react";
 import HourlyForecast from "./HourlyForecast";
 import CurrentWeather from "./CurrentWeather";
-
-import "bootstrap/dist/css/bootstrap.min.css";
 import { useDarkMode } from "./DarkModeContext";
 import useWeatherData from "./useWeatherData";
 import "./App.css";
@@ -23,15 +10,11 @@ import useCitySearch from "./useCitySearch";
 import { getCurrentHourData } from "./utils";
 import useFavorites from "./useFavorites";
 import useTimezone from "./useTimezone";
-
-
-
 import BackgroundManager from "./BackgroundManager";
 import SearchBar from "./SearchBar";
 import WeatherEffects from "./WeatherEffects";
 import WeatherAlerts from "./WeatherAlerts";
 import useWeatherAlerts from "./useWeatherAlerts";
-
 import { UnitProvider, useUnits } from "./UnitContext";
 import { LanguageProvider, useLanguage } from "./LanguageContext";
 import { Location } from "./types";
@@ -48,7 +31,7 @@ function AppContent() {
     // Custom Hooks
     const { currentLocation } = useGeolocation();
     const { cityName: reverseGeocodedCityName } = useReverseGeocode(currentLocation);
-    const { favorites, addFavorite, removeFavorite, isFavorite } = useFavorites();
+    const { favorites, isFavorite, addFavorite, removeFavorite } = useFavorites();
 
     const {
         searchCity,
@@ -64,7 +47,7 @@ function AppContent() {
         highlightedIndex,
     } = useCitySearch();
 
-    // --- Determine the location to use for weather fetching ---
+    // Determine the location to use for weather fetching
     const locationToFetch: Location | null = useMemo(() => {
         if (searchedLocation) {
             const hasValidCoords =
@@ -77,7 +60,7 @@ function AppContent() {
 
     const { timezone } = useTimezone(locationToFetch);
 
-    // --- Fetch Forecast Data (Hourly & Daily) ---
+    // Fetch Forecast Data (Hourly & Daily)
     const forecastParams = useMemo(
         () => ({
             location: locationToFetch
@@ -112,8 +95,6 @@ function AppContent() {
         if (!forecastData?.timelines?.hourly) return [];
 
         if (showAllDays) {
-            // Return all data, maybe downsample if too large (e.g. every 3rd hour)
-            // For 16 days * 24 hours = 384 points, might be okay for Recharts, but let's take every 2nd hour for smoother performance
             return forecastData.timelines.hourly.filter((_, i) => i % 2 === 0);
         }
 
@@ -123,7 +104,6 @@ function AppContent() {
 
     const handleSearch = (e: React.FormEvent) => {
         if (e) e.preventDefault();
-        // No manual trigger needed, debounced value handles it
     };
 
     const displayCityName =
@@ -144,11 +124,8 @@ function AppContent() {
     }, [darkMode]);
 
     // Determine current weather code and isDay for BackgroundManager
-    // Use helper to get the correct hour data based on timezone
     const currentHourData = getCurrentHourData(forecastData?.timelines?.hourly || null, timezone || "UTC");
     const currentWeather = currentHourData?.values;
-
-    // Use isDay from API, default to 1 (Day) if not available
     const isDay = currentWeather?.isDay !== undefined ? currentWeather.isDay : 1;
 
     // Memoize data extraction to ensure stable references for HourlyForecast
@@ -159,8 +136,8 @@ function AppContent() {
         if (!forecastLoading && !forecastError && forecastData?.timelines?.hourly) {
             return (
                 <Suspense fallback={
-                    <div className="d-flex justify-content-center align-items-center py-4">
-                        <Spinner animation="border" size="sm" />
+                    <div className="flex justify-center items-center py-6">
+                        <div className="w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin opacity-50" />
                     </div>
                 }>
                     <TemperatureChart
@@ -177,82 +154,67 @@ function AppContent() {
     }, [forecastLoading, forecastError, forecastData, chartData, darkMode, timezone, showAllDays]);
 
     return (
-        <Container className={`mx-auto text-center m-4`}>
+        <div className="max-w-6xl mx-auto text-center px-3 py-4 sm:p-6 min-h-screen">
             <BackgroundManager weatherCode={currentWeather?.weatherCode} isDay={isDay} />
             <WeatherEffects weatherCode={currentWeather?.weatherCode} />
-            {/* Header */}
-            <Navbar className="transition-navbar">
-                <Container className="d-flex justify-content-between align-items-center navbar-content">
-                    <div className="d-flex align-items-center justify-content-between brand-and-toggles">
-                        <div className="d-flex align-items-center gap-3">
-                            <Navbar.Brand>
-                                <h1 className="fw-bold m-0">Sääppi</h1>
-                            </Navbar.Brand>
-                        </div>
-                        <div className="d-flex align-items-center gap-2">
-                            <OverlayTrigger
-                                placement="bottom"
-                                overlay={<Tooltip>{unit === "metric" ? t("switchToFahrenheit") : t("switchToCelsius")}</Tooltip>}
-                            >
-                                <Button
-                                    variant="outline-secondary"
-                                    size="sm"
-                                    onClick={toggleUnit}
-                                    className="rounded-pill px-3"
-                                    style={{
-                                        backdropFilter: "blur(5px)",
-                                        backgroundColor: "rgba(255,255,255,0.1)",
-                                        color: darkMode ? "white" : "black",
-                                        border: "1px solid rgba(255,255,255,0.2)"
-                                    }}
-                                >
-                                    {unit === "metric" ? "°C" : "°F"}
-                                </Button>
-                            </OverlayTrigger>
 
-                            <OverlayTrigger
-                                placement="bottom"
-                                overlay={<Tooltip>{language === "en" ? t("switchToFinnish") : t("switchToEnglish")}</Tooltip>}
-                            >
-                                <Button
-                                    variant="outline-secondary"
-                                    size="sm"
-                                    onClick={toggleLanguage}
-                                    className="rounded-pill px-3"
-                                    style={{
-                                        backdropFilter: "blur(5px)",
-                                        backgroundColor: "rgba(255,255,255,0.1)",
-                                        color: darkMode ? "white" : "black",
-                                        border: "1px solid rgba(255,255,255,0.2)"
-                                    }}
-                                >
-                                    {language === "en" ? "FI" : "EN"}
-                                </Button>
-                            </OverlayTrigger>
+            {/* Header / Navbar */}
+            <header className="transition-navbar mb-4">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-3 navbar-content">
+                    {/* Brand and Unit / Language / Theme Toggles */}
+                    <div className="flex items-center justify-between w-full md:w-auto brand-and-toggles gap-4">
+                        <h1 className="text-3xl font-extrabold tracking-tight m-0">Sääppi</h1>
 
-                            <OverlayTrigger
-                                placement="bottom"
-                                overlay={<Tooltip>{darkMode ? t("switchToLight") : t("switchToDark")}</Tooltip>}
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={toggleUnit}
+                                className="px-3 py-1 rounded-full text-xs font-bold transition-all duration-200"
+                                style={{
+                                    backdropFilter: "blur(5px)",
+                                    backgroundColor: "rgba(255,255,255,0.15)",
+                                    border: "1px solid rgba(255,255,255,0.2)",
+                                    color: darkMode ? "white" : "black"
+                                }}
+                                title={unit === "metric" ? t("switchToFahrenheit") : t("switchToCelsius")}
                             >
-                                <Button
-                                    variant="outline-secondary"
-                                    size="sm"
-                                    onClick={toggleDarkMode}
-                                    className="rounded-pill px-3"
-                                    style={{
-                                        backdropFilter: "blur(5px)",
-                                        backgroundColor: "rgba(255,255,255,0.1)",
-                                        color: darkMode ? "white" : "black",
-                                        border: "1px solid rgba(255,255,255,0.2)"
-                                    }}
-                                >
-                                    {darkMode ? "☀️" : "🌙"}
-                                </Button>
-                            </OverlayTrigger>
+                                {unit === "metric" ? "°C" : "°F"}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={toggleLanguage}
+                                className="px-3 py-1 rounded-full text-xs font-bold transition-all duration-200"
+                                style={{
+                                    backdropFilter: "blur(5px)",
+                                    backgroundColor: "rgba(255,255,255,0.15)",
+                                    border: "1px solid rgba(255,255,255,0.2)",
+                                    color: darkMode ? "white" : "black"
+                                }}
+                                title={language === "en" ? t("switchToFinnish") : t("switchToEnglish")}
+                            >
+                                {language === "en" ? "FI" : "EN"}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={toggleDarkMode}
+                                className="px-3 py-1 rounded-full text-xs font-bold transition-all duration-200"
+                                style={{
+                                    backdropFilter: "blur(5px)",
+                                    backgroundColor: "rgba(255,255,255,0.15)",
+                                    border: "1px solid rgba(255,255,255,0.2)",
+                                    color: darkMode ? "white" : "black"
+                                }}
+                                title={darkMode ? t("switchToLight") : t("switchToDark")}
+                            >
+                                {darkMode ? "☀️" : "🌙"}
+                            </button>
                         </div>
                     </div>
 
-                    <div className="search-container" style={{ flex: 2 }}>
+                    {/* Search Bar */}
+                    <div className="search-container w-full md:flex-1 md:max-w-md">
                         <SearchBar
                             value={searchCity}
                             onChange={handleSearchInputChange}
@@ -274,27 +236,25 @@ function AppContent() {
                             }}
                         />
                     </div>
-                </Container>
-            </Navbar>
+                </div>
+            </header>
 
             {/* Display general forecast error if it occurs */}
             {forecastError && (
-                <Alert variant="danger" className="mt-3">
-                    {forecastError.message ||
-                        "An error occurred while fetching weather data."}
-                </Alert>
+                <div className="p-4 mb-4 rounded-xl text-left bg-red-500/15 border border-red-500/30 backdrop-blur-md">
+                    <div className="font-bold text-red-500 mb-1">{t("errorLoadingData")}</div>
+                    <div className="text-sm opacity-90">{forecastError.message || t("unknownError")}</div>
+                </div>
             )}
 
             {/* Weather Alerts */}
             <WeatherAlerts alerts={weatherAlerts} timezone={timezone || "UTC"} />
 
-            {/* Dashboard Layout */}
-            <Row className="mt-4 main-layout-row">
-                {/* Left Sidebar: Current Weather & Daily Forecast */}
-                <Col md={4} className="mb-5">
-
-
-                    <div id="current-section" className="mb-4">
+            {/* Main Dashboard Layout */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mt-2 main-layout-row">
+                {/* Left Column: Current Weather & Webcam Feed */}
+                <div className="md:col-span-4 flex flex-col gap-4">
+                    <div id="current-section">
                         <CurrentWeather
                             weatherData={currentHourData ? { values: currentHourData.values } : null}
                             dailyValues={forecastData?.timelines?.daily?.[0]?.values || null}
@@ -321,24 +281,18 @@ function AppContent() {
                         />
                     </div>
 
-
-
                     {/* Webcam Feed */}
                     <Suspense fallback={
-                        <div className="d-flex justify-content-center align-items-center py-4">
-                            <Spinner animation="border" size="sm" />
+                        <div className="flex justify-center items-center py-6">
+                            <div className="w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin opacity-50" />
                         </div>
                     }>
                         <WebcamFeed location={locationToFetch} darkMode={darkMode} timezone={timezone || "UTC"} />
                     </Suspense>
+                </div>
 
-
-
-
-                </Col>
-
-                {/* Main Area: Chart & Hourly Forecast */}
-                <Col md={8}>
+                {/* Right Column: Hourly / 16-Day Forecast, Custom Weather Chart & Radar */}
+                <div className="md:col-span-8 flex flex-col gap-4">
                     <div id="hourly-section">
                         <HourlyForecast
                             hourlyData={hourlyData}
@@ -354,23 +308,23 @@ function AppContent() {
                     </div>
 
                     {/* Weather Radar */}
-                    <div id="radar-section" className="mt-4">
+                    <div id="radar-section">
                         <Suspense fallback={
-                            <div className="d-flex justify-content-center align-items-center py-4">
-                                <Spinner animation="border" size="sm" />
+                            <div className="flex justify-center items-center py-6">
+                                <div className="w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin opacity-50" />
                             </div>
                         }>
                             <WeatherRadar location={locationToFetch} />
                         </Suspense>
                     </div>
-                </Col>
-            </Row>
-            <Row>
-                <Col>
-                    <p>TerlfY is the Proud Dad of Sääppi</p>
-                </Col>
-            </Row>
-        </Container>
+                </div>
+            </div>
+
+            {/* Footer */}
+            <footer className="mt-8 mb-4 opacity-75 text-xs">
+                <p>TerlfY is the Proud Dad of Sääppi</p>
+            </footer>
+        </div>
     );
 }
 

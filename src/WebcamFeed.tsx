@@ -1,5 +1,4 @@
 import React from "react";
-import { Card, Spinner, Badge } from "react-bootstrap";
 import useWebcams from "./useWebcams";
 import { Location } from "./types";
 
@@ -23,13 +22,9 @@ const WebcamFeed: React.FC<WebcamFeedProps> = ({ location, darkMode, timezone })
 
     if (isLoading) {
         return (
-            <Card id="webcam-section" className={`mb-4 ${darkMode ? "bg-dark text-white" : ""}`} style={{ minHeight: "200px" }}>
-                <Card.Body className="d-flex justify-content-center align-items-center">
-                    <Spinner animation="border" role="status">
-                        <span className="visually-hidden">Loading webcams...</span>
-                    </Spinner>
-                </Card.Body>
-            </Card>
+            <div id="webcam-section" className="mb-4 flex justify-center items-center rounded-xl" style={{ minHeight: "200px" }}>
+                <div className="w-8 h-8 border-3 border-current border-t-transparent rounded-full animate-spin opacity-50" />
+            </div>
         );
     }
 
@@ -49,27 +44,20 @@ const WebcamFeed: React.FC<WebcamFeedProps> = ({ location, darkMode, timezone })
     };
 
     return (
-        <Card id="webcam-section" className={`mb-4 ${darkMode ? "bg-dark text-white" : ""} overflow-hidden`}>
-            <div style={{ position: "relative" }}>
-                <Card.Img
-                    variant="top"
+        <div id="webcam-section" className={`mb-4 rounded-xl overflow-hidden ${darkMode ? "dark-mode" : ""}`}>
+            <div className="relative">
+                <img
                     src={currentWebcam.images.current.preview}
                     alt={currentWebcam.title}
-                    style={{ minHeight: "200px", objectFit: "cover" }}
+                    style={{ minHeight: "200px", width: "100%", objectFit: "cover" }}
                 />
 
-                <Badge
-                    bg="danger"
-                    style={{
-                        position: "absolute",
-                        top: "10px",
-                        left: "10px",
-                        animation: "pulse 2s infinite",
-                        zIndex: 2
-                    }}
+                <span
+                    className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-xs font-bold bg-red-600 text-white z-10"
+                    style={{ animation: "pulse 2s infinite" }}
                 >
                     LIVE
-                </Badge>
+                </span>
 
                 {/* Navigation Controls */}
                 {hasMultiple && (
@@ -90,49 +78,32 @@ const WebcamFeed: React.FC<WebcamFeedProps> = ({ location, darkMode, timezone })
                         >
                             &#10095;
                         </button>
-                        <Badge
-                            bg="dark"
-                            style={{
-                                position: "absolute",
-                                top: "10px",
-                                right: "10px",
-                                opacity: 0.8,
-                                zIndex: 2
-                            }}
+                        <span
+                            className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded text-xs font-medium bg-black/70 text-white z-10"
                         >
                             {currentIndex + 1} / {webcams.length}
-                        </Badge>
+                        </span>
                     </>
                 )}
 
                 <div
-                    style={{
-                        position: "absolute",
-                        bottom: "0",
-                        left: "0",
-                        right: "0",
-                        background: "rgba(0,0,0,0.6)",
-                        color: "white",
-                        padding: "5px 10px",
-                        fontSize: "0.8rem",
-                        zIndex: 2
-                    }}
+                    className="absolute bottom-0 left-0 right-0 bg-black/60 text-white p-2 text-xs z-10"
                 >
-                    <div className="text-truncate fw-bold">{currentWebcam.title}</div>
-                    <div className="d-flex justify-content-between align-items-center">
-                        <span style={{ fontSize: "0.75rem", opacity: 0.9 }}>
+                    <div className="truncate font-bold">{currentWebcam.title}</div>
+                    <div className="flex justify-between items-center opacity-90 mt-0.5">
+                        <span>
                             {currentWebcam.location.city}, {currentWebcam.location.country}
                         </span>
-                        <span style={{ fontSize: "0.7rem", opacity: 0.8 }}>
+                        <span className="text-[11px] opacity-75">
                             {new Date(currentWebcam.lastUpdatedOn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: timezone })}
                         </span>
                     </div>
                 </div>
             </div>
-            <Card.Footer className="text-end p-1" style={{ fontSize: "0.7rem", opacity: 0.7 }}>
+            <div className="text-right p-1.5 text-xs opacity-70">
                 Powered by <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer" style={{ color: "inherit" }}>Windy.com</a>
-            </Card.Footer>
-        </Card>
+            </div>
+        </div>
     );
 };
 

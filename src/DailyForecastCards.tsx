@@ -1,5 +1,4 @@
 import React from "react";
-import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import { DailyForecast } from "./types";
 import { getIcon } from "./WeatherIcons";
 import { getWeatherDescription } from "./weatherDescriptions";
@@ -74,7 +73,6 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                     const minT = day.values.temperatureMin;
                     const maxT = day.values.temperatureMax;
                     const code = day.values.weatherCode ?? day.values.weatherCodeMax ?? 0;
-                    const precipProb = day.values.precipitationProbabilityMax;
                     const precipSum = day.values.precipitationSum;
                     const snowSum = day.values.snowfallSum;
 
@@ -87,16 +85,8 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                         : 100;
                     const barWidth = Math.max(rightPercent - leftPercent, 8);
 
-                    const tooltip = (props: any) => (
-                        <Tooltip id={`daily-tip-${day.time}`} {...props}>
-                            <div className="text-start">
-                                <div><strong>{getWeatherDescription(code, language)}</strong></div>
-                                {precipSum !== null && precipSum !== undefined && precipSum > 0 ? (
-                                    <div>{t("precip")}: {precipSum.toFixed(1)} mm</div>
-                                ) : null}
-                            </div>
-                        </Tooltip>
-                    );
+                    const desc = getWeatherDescription(code, language);
+                    const tooltipText = `${desc}${precipSum !== null && precipSum !== undefined && precipSum > 0 ? ` • ${t("precip")}: ${precipSum.toFixed(1)} mm` : ""}`;
 
                     return (
                         <div
@@ -105,6 +95,7 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
                             onClick={() => onDateSelect(day.time)}
                             role="button"
                             tabIndex={0}
+                            title={tooltipText}
                             onKeyDown={(e) => {
                                 if (e.key === "Enter" || e.key === " ") {
                                     e.preventDefault();
@@ -120,13 +111,11 @@ const DailyForecastCards: React.FC<DailyForecastCardsProps> = ({
 
                             {/* 2. Weather Icon & Precipitation Amount */}
                             <div className="daily-icon-column">
-                                <OverlayTrigger placement="top" overlay={tooltip}>
-                                    <img
-                                        src={getIcon(code, true)}
-                                        alt="weather icon"
-                                        className="daily-weather-icon"
-                                    />
-                                </OverlayTrigger>
+                                <img
+                                    src={getIcon(code, true)}
+                                    alt="weather icon"
+                                    className="daily-weather-icon"
+                                />
                                 {precipSum !== null && precipSum !== undefined && precipSum >= 0.1 ? (
                                     <span className="daily-precip-amount">{precipSum.toFixed(1)} mm</span>
                                 ) : snowSum !== null && snowSum !== undefined && snowSum > 0 ? (

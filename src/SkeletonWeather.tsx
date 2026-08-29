@@ -1,5 +1,4 @@
 import React from "react";
-import { Placeholder } from "react-bootstrap";
 
 interface SkeletonWeatherProps {
     type?: "current" | "hourly";
@@ -8,40 +7,27 @@ interface SkeletonWeatherProps {
 const SkeletonWeather: React.FC<SkeletonWeatherProps> = ({ type = "current" }) => {
     if (type === "current") {
         return (
-            <div className="text-center">
-                <Placeholder as="h2" animation="glow" className="mt-3">
-                    <Placeholder xs={6} />
-                </Placeholder>
-                <Placeholder as="div" animation="glow" className="m-5">
-                    <Placeholder
-                        xs={12}
-                        style={{ width: "100px", height: "100px", borderRadius: "50%" }}
-                    />
-                </Placeholder>
-                <Placeholder as="p" animation="glow" className="fs-4">
-                    <Placeholder xs={4} />
-                </Placeholder>
+            <div className="flex flex-col items-center animate-pulse py-8">
+                <div className="h-8 w-48 bg-white/20 rounded-lg mb-6" />
+                <div className="w-28 h-28 bg-white/20 rounded-full mb-6" />
+                <div className="h-10 w-32 bg-white/20 rounded-lg mb-8" />
+                <div className="w-full grid grid-cols-2 gap-3 mt-4">
+                    {[1, 2, 3, 4, 5, 6].map((i) => (
+                        <div key={i} className="h-16 bg-white/10 rounded-xl" />
+                    ))}
+                </div>
             </div>
         );
     }
 
     if (type === "hourly") {
         return (
-            <div className="d-flex justify-content-between">
-                {[1, 2, 3, 4, 5].map((_, idx) => (
-                    <div key={idx} className="text-center mx-2" style={{ width: "80px" }}>
-                        <Placeholder as="p" animation="glow">
-                            <Placeholder xs={8} />
-                        </Placeholder>
-                        <Placeholder as="div" animation="glow" className="my-2">
-                            <Placeholder
-                                xs={12}
-                                style={{ width: "40px", height: "40px", borderRadius: "50%" }}
-                            />
-                        </Placeholder>
-                        <Placeholder as="p" animation="glow">
-                            <Placeholder xs={6} />
-                        </Placeholder>
+            <div className="flex justify-between gap-3 animate-pulse overflow-hidden py-4">
+                {[1, 2, 3, 4, 5, 6].map((idx) => (
+                    <div key={idx} className="flex flex-col items-center gap-2 flex-1">
+                        <div className="h-4 w-10 bg-white/20 rounded" />
+                        <div className="w-8 h-8 bg-white/20 rounded-full my-1" />
+                        <div className="h-4 w-8 bg-white/20 rounded" />
                     </div>
                 ))}
             </div>

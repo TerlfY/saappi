@@ -36,6 +36,7 @@ function getSplinePath(points: { x: number; y: number }[]): string {
 const TemperatureChart: React.FC<TemperatureChartProps> = ({
     data,
     darkMode,
+    timezone,
     showAllDays,
     onToggleShowAllDays
 }) => {
@@ -190,6 +191,58 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({
         return null;
     }, [minTemp, maxTemp, getYTemp]);
 
+    // Current Time "Nyt" / "Now" indicator X position
+    const nowX = useMemo(() => {
+        if (chartData.length < 2) return null;
+
+        try {
+            const formatter = new Intl.DateTimeFormat("sv-SE", {
+                timeZone: timezone || "Europe/Helsinki",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+            });
+            const parts = formatter.formatToParts(new Date());
+            const year = parts.find(p => p.type === "year")?.value;
+            const month = parts.find(p => p.type === "month")?.value;
+            const day = parts.find(p => p.type === "day")?.value;
+            const hour = parts.find(p => p.type === "hour")?.value;
+            const minute = parts.find(p => p.type === "minute")?.value;
+            const nowIso = `${year}-${month}-${day}T${hour}:${minute}:00`;
+
+            const startTime = chartData[0].time;
+            const endTime = chartData[chartData.length - 1].time;
+
+            if (nowIso < startTime || nowIso > endTime) {
+                return null;
+            }
+
+            for (let i = 0; i < chartData.length - 1; i++) {
+                const t0 = chartData[i].time;
+                const t1 = chartData[i + 1].time;
+                if (nowIso >= t0 && nowIso <= t1) {
+                    const ms0 = new Date(t0).getTime();
+                    const ms1 = new Date(t1).getTime();
+                    const msNow = new Date(nowIso).getTime();
+                    const progress = ms1 > ms0 ? (msNow - ms0) / (ms1 - ms0) : 0;
+                    const fractionalIndex = i + progress;
+                    return padding.left + (fractionalIndex / (chartData.length - 1)) * innerWidth;
+                }
+            }
+
+            if (nowIso === endTime) {
+                return padding.left + innerWidth;
+            }
+
+            return null;
+        } catch {
+            return null;
+        }
+    }, [chartData, timezone, padding.left, innerWidth]);
+
     // Mouse & Touch interaction
     const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -258,18 +311,30 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({
     return (
         <div ref={containerRef} className="w-full select-none" style={{ minWidth: 0 }}>
             {/* Top Toolbar: 16 Days Switch & Metric Filter Buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
-                {/* 16 Days / 1 Day Switch */}
-                <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold">
-                    <input
-                        type="checkbox"
-                        checked={showAllDays}
-                        onChange={onToggleShowAllDays}
-                        className="sr-only peer"
-                    />
-                    <div className="w-9 h-5 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                    <span className={darkMode ? "text-gray-300" : "text-gray-800"}>
-                        {showAllDays ? "16 Days" : "1 Day"}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                {/* 16 Days / 1 Day Switch with visible animated white slider knob */}
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <div className="relative inline-flex items-center">
+                        <input
+                            type="checkbox"
+                            checked={showAllDays}
+                            onChange={onToggleShowAllDays}
+                            className="sr-only"
+                        />
+                        <div
+                            className={`w-11 h-6 rounded-full transition-colors duration-200 ease-in-out ${
+                                showAllDays ? "bg-blue-600" : "bg-white/20"
+                            } border border-white/25 relative`}
+                        >
+                            <div
+                                className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-200 ease-in-out absolute top-[1px] left-[1px] ${
+                                    showAllDays ? "translate-x-5" : "translate-x-0"
+                                }`}
+                            />
+                        </div>
+                    </div>
+                    <span className={`text-xs font-bold ${darkMode ? "text-gray-200" : "text-gray-800"}`}>
+                        {showAllDays ? (language === "fi" ? "16 vrk" : "16 Days") : (language === "fi" ? "1 vrk" : "1 Day")}
                     </span>
                 </label>
 
@@ -424,6 +489,44 @@ const TemperatureChart: React.FC<TemperatureChartProps> = ({
                             </text>
                         </g>
                     ))}
+
+                    {/* Current Time "Nyt" / "Now" Indicator Line and Badge */}
+                    {nowX !== null && (
+                        <g className="now-indicator">
+                            <line
+                                x1={nowX}
+                                y1={padding.top}
+                                x2={nowX}
+                                y2={padding.top + innerHeight}
+                                stroke="#0284c7"
+                                strokeWidth="2"
+                                strokeDasharray="3 3"
+                            />
+                            {/* Top "Nyt" / "Now" Badge */}
+                            <g transform={`translate(${nowX}, ${padding.top - 8})`}>
+                                <rect
+                                    x="-15"
+                                    y="-10"
+                                    width="30"
+                                    height="15"
+                                    rx="7.5"
+                                    fill="#0284c7"
+                                    stroke={darkMode ? "#0f172a" : "#ffffff"}
+                                    strokeWidth="1"
+                                />
+                                <text
+                                    x="0"
+                                    y="1.5"
+                                    textAnchor="middle"
+                                    fontSize="9"
+                                    fontWeight="700"
+                                    fill="#ffffff"
+                                >
+                                    {language === "fi" ? "Nyt" : "Now"}
+                                </text>
+                            </g>
+                        </g>
+                    )}
 
                     {/* Precipitation Bars */}
                     {visibleSeries.precip && chartData.map((d, i) => {

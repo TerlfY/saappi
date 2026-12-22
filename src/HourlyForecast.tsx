@@ -173,12 +173,6 @@ const HourlyForecast: React.FC<HourlyForecastProps> = React.memo(({ hourlyData, 
         }
     }, [effectiveActiveDate]);
 
-    const renderTooltip = (code: number) => (props: any) => (
-        <Tooltip id={`tooltip-${code}`} {...props}>
-            {getWeatherDescription(code, language)}
-        </Tooltip>
-    );
-
     const formatWithSuffix = (value: string | number | null | undefined, suffix: string) => {
         if (value === null || value === undefined) return "—";
         return `${value} ${suffix}`;

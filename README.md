@@ -15,15 +15,15 @@ Sääppi is a modern weather dashboard built with React + Vite + TypeScript. It 
 
 ## Tech stack
 
-- React 18 + TypeScript + Vite
+- React 19 + TypeScript + Vite
 - @tanstack/react-query for data fetching/caching
 - Open‑Meteo API for forecast + geocoding
-- Recharts for charts
-- Bootstrap / React-Bootstrap for UI
+- Tailwind CSS for styling
+- Custom SVG temperature chart (no chart library)
 
 ## Getting started
 
-Prereqs: Node.js 18+ and npm.
+Prereqs: Node.js 20.19+ or 22.12+, and npm.
 
 ```bash
 npm install
@@ -50,9 +50,10 @@ Notes:
 
 ```bash
 npm run dev       # start dev server
-npm run build     # production build
+npm run build     # type check + production build
 npm run preview   # preview the build locally
 npm run lint      # run ESLint
+npm run typecheck # run the TypeScript compiler without emitting
 ```
 
 There is also a legacy mock API script:

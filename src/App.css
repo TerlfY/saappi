@@ -231,6 +231,9 @@ body.body-dark-mode .tooltip-arrow::before {
 }
 
 /* Dynamic Backgrounds */
+/* --on-weather-top/-bottom: readable text colour at each end of the gradient.
+   --text-color-light is the dark text and --text-color-dark the light text; they
+   are named after the mode they belong to. */
 body {
   background-attachment: fixed;
   background-size: cover;
@@ -239,52 +242,96 @@ body {
 
 .bg-clear-day {
   background: linear-gradient(to bottom, #56CCF2, #2F80ED);
+  --on-weather-top: var(--text-color-light);
+  --on-weather-bottom: #000;
 }
 
 .bg-clear-night {
   background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
+  --on-weather-top: var(--text-color-dark);
+  --on-weather-bottom: var(--text-color-dark);
 }
 
 .bg-cloudy-day {
   background: linear-gradient(to bottom, #bdc3c7, #2c3e50);
+  --on-weather-top: var(--text-color-light);
+  --on-weather-bottom: var(--text-color-dark);
 }
 
 .bg-cloudy-night {
   background: linear-gradient(to bottom, #232526, #414345);
+  --on-weather-top: var(--text-color-dark);
+  --on-weather-bottom: var(--text-color-dark);
 }
 
 .bg-rain-day {
   background: linear-gradient(to bottom, #4b6cb7, #182848);
+  --on-weather-top: var(--text-color-dark);
+  --on-weather-bottom: var(--text-color-dark);
+  --header-toggle-bg: rgba(0, 0, 0, 0.15);
 }
 
 .bg-rain-night {
   background: linear-gradient(to bottom, #000428, #004e92);
+  --on-weather-top: var(--text-color-dark);
+  --on-weather-bottom: var(--text-color-dark);
 }
 
 .bg-snow-day {
   background: linear-gradient(to bottom, #E6DADA, #274046);
+  --on-weather-top: var(--text-color-light);
+  --on-weather-bottom: var(--text-color-dark);
 }
 
 .bg-snow-night {
   background: linear-gradient(to bottom, #1c1c1c, #3a3a3a);
   /* Darker grey */
+  --on-weather-top: var(--text-color-dark);
+  --on-weather-bottom: var(--text-color-dark);
 }
 
 .bg-fog-day {
   background: linear-gradient(to bottom, #3E5151, #DECBA4);
+  --on-weather-top: var(--text-color-dark);
+  --on-weather-bottom: var(--text-color-light);
 }
 
 .bg-fog-night {
   background: linear-gradient(to bottom, #1f4037, #99f2c8);
   /* Dark green/teal fog */
+  --on-weather-top: var(--text-color-dark);
+  --on-weather-bottom: var(--text-color-light);
 }
 
 .bg-thunder-day {
   background: linear-gradient(to bottom, #141E30, #243B55);
+  --on-weather-top: var(--text-color-dark);
+  --on-weather-bottom: var(--text-color-dark);
 }
 
 .bg-thunder-night {
   background: linear-gradient(to bottom, #000000, #434343);
+  --on-weather-top: var(--text-color-dark);
+  --on-weather-bottom: var(--text-color-dark);
+}
+
+/* Text placed directly on the weather background. Its colour follows the gradient
+   behind it, not light/dark mode. With no weather class set, it falls back to the
+   mode's text colour. */
+.app-title {
+  color: var(--on-weather-top, inherit);
+}
+
+.header-toggle {
+  color: var(--on-weather-top, inherit);
+  background-color: var(--header-toggle-bg, rgba(255, 255, 255, 0.15));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.app-footer {
+  color: var(--on-weather-bottom, inherit);
 }
 
 /* Dark Mode for Placeholders */

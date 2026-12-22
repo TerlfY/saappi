@@ -163,19 +163,13 @@ function AppContent() {
                 <div className="flex flex-col md:flex-row items-center justify-between gap-3 navbar-content">
                     {/* Brand and Unit / Language / Theme Toggles */}
                     <div className="flex items-center justify-between w-full md:w-auto brand-and-toggles gap-4">
-                        <h1 className="text-3xl font-extrabold tracking-tight m-0">Sääppi</h1>
+                        <h1 className="app-title text-3xl font-extrabold tracking-tight m-0">Sääppi</h1>
 
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
                                 onClick={toggleUnit}
-                                className="px-3 py-1 rounded-full text-xs font-bold transition-all duration-200"
-                                style={{
-                                    backdropFilter: "blur(5px)",
-                                    backgroundColor: "rgba(255,255,255,0.15)",
-                                    border: "1px solid rgba(255,255,255,0.2)",
-                                    color: darkMode ? "white" : "black"
-                                }}
+                                className="header-toggle px-3 py-1 rounded-full text-xs font-bold transition-all duration-200"
                                 title={unit === "metric" ? t("switchToFahrenheit") : t("switchToCelsius")}
                             >
                                 {unit === "metric" ? "°C" : "°F"}
@@ -184,13 +178,7 @@ function AppContent() {
                             <button
                                 type="button"
                                 onClick={toggleLanguage}
-                                className="px-3 py-1 rounded-full text-xs font-bold transition-all duration-200"
-                                style={{
-                                    backdropFilter: "blur(5px)",
-                                    backgroundColor: "rgba(255,255,255,0.15)",
-                                    border: "1px solid rgba(255,255,255,0.2)",
-                                    color: darkMode ? "white" : "black"
-                                }}
+                                className="header-toggle px-3 py-1 rounded-full text-xs font-bold transition-all duration-200"
                                 title={language === "en" ? t("switchToFinnish") : t("switchToEnglish")}
                             >
                                 {language === "en" ? "FI" : "EN"}
@@ -199,13 +187,7 @@ function AppContent() {
                             <button
                                 type="button"
                                 onClick={toggleDarkMode}
-                                className="px-3 py-1 rounded-full text-xs font-bold transition-all duration-200"
-                                style={{
-                                    backdropFilter: "blur(5px)",
-                                    backgroundColor: "rgba(255,255,255,0.15)",
-                                    border: "1px solid rgba(255,255,255,0.2)",
-                                    color: darkMode ? "white" : "black"
-                                }}
+                                className="header-toggle px-3 py-1 rounded-full text-xs font-bold transition-all duration-200"
                                 title={darkMode ? t("switchToLight") : t("switchToDark")}
                             >
                                 {darkMode ? "☀️" : "🌙"}
@@ -321,7 +303,7 @@ function AppContent() {
             </div>
 
             {/* Footer */}
-            <footer className="mt-8 mb-4 opacity-75 text-xs">
+            <footer className="app-footer mt-8 mb-4 text-xs">
                 <p>TerlfY is the Proud Dad of Sääppi</p>
             </footer>
         </div>

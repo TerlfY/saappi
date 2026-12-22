@@ -8,8 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "server": "json-server --port 3001 --watch current-db.json"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -31,7 +30,6 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.5",
-    "json-server": "^0.17.4",
     "prettier": "^3.9.6",
     "sass": "^1.103.1",
     "typescript": "^5.9.3",

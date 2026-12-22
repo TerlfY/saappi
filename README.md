@@ -56,12 +56,6 @@ npm run lint      # run ESLint
 npm run typecheck # run the TypeScript compiler without emitting
 ```
 
-There is also a legacy mock API script:
-
-```bash
-npm run server    # json-server on http://localhost:3001 (current-db.json)
-```
-
 ## Deploying
 
 This project is configured to work on GitHub Pages by using a repo base path when built in GitHub Actions (`/saappi/`). See `vite.config.js` if you need a different base.

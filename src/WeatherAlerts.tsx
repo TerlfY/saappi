@@ -4,7 +4,6 @@ import { useLanguage } from "./LanguageContext";
 
 interface WeatherAlertsProps {
     alerts: WeatherAlert[];
-    timezone: string;
 }
 
 const alertTranslations: Record<string, Record<string, { headline: string; description: string }>> = {
@@ -34,21 +33,23 @@ const severityConfig: Record<string, { bg: string; border: string; text: string;
     Unknown: { bg: "rgba(108, 117, 125, 0.15)", border: "rgba(108, 117, 125, 0.3)", text: "#adb5bd", icon: "❓" },
 };
 
-const formatAlertTime = (isoString: string, timezone: string, locale: string) => {
+// Alert times are already local to the location but carry no offset. Parsing and
+// formatting them both as UTC keeps the clock time unchanged in any browser timezone.
+const formatAlertTime = (localTime: string, locale: string) => {
     try {
-        const date = new Date(isoString);
+        const date = new Date(`${localTime}Z`);
         return date.toLocaleString(locale, {
-            timeZone: timezone || "Europe/Helsinki",
+            timeZone: "UTC",
             weekday: "short",
             hour: "2-digit",
             minute: "2-digit",
         });
     } catch {
-        return isoString;
+        return localTime;
     }
 };
 
-const WeatherAlerts: React.FC<WeatherAlertsProps> = ({ alerts, timezone }) => {
+const WeatherAlerts: React.FC<WeatherAlertsProps> = ({ alerts }) => {
     const { language, t } = useLanguage();
     const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
@@ -92,7 +93,7 @@ const WeatherAlerts: React.FC<WeatherAlertsProps> = ({ alerts, timezone }) => {
                                 </span>
                             </div>
                             <div className="opacity-80 text-xs leading-relaxed">
-                                {description} {t("forecastBasedRiskNote")} {formatAlertTime(alert.onset, timezone, locale)} → {formatAlertTime(alert.expires, timezone, locale)}
+                                {description} {t("forecastBasedRiskNote")} {formatAlertTime(alert.onset, locale)} → {formatAlertTime(alert.expires, locale)}
                             </div>
                         </div>
                         <button

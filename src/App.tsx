@@ -126,7 +126,7 @@ function AppContent() {
     // Determine current weather code and isDay for BackgroundManager
     const currentHourData = getCurrentHourData(forecastData?.timelines?.hourly || null, timezone || "UTC");
     const currentWeather = currentHourData?.values;
-    const isDay = currentWeather?.isDay !== undefined ? currentWeather.isDay : 1;
+    const isDay = currentWeather?.isDay ?? 1;
 
     // Memoize data extraction to ensure stable references for HourlyForecast
     const hourlyData = useMemo(() => forecastData?.timelines?.hourly || [], [forecastData]);
@@ -248,7 +248,7 @@ function AppContent() {
             )}
 
             {/* Weather Alerts */}
-            <WeatherAlerts alerts={weatherAlerts} timezone={timezone || "UTC"} />
+            <WeatherAlerts alerts={weatherAlerts} />
 
             {/* Main Dashboard Layout */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mt-2 main-layout-row">

@@ -1,6 +1,6 @@
 import { useEffect, RefObject } from 'react';
 
-const useDraggableScroll = (ref: RefObject<HTMLElement>) => {
+const useDraggableScroll = (ref: RefObject<HTMLElement | null>) => {
     useEffect(() => {
         const element = ref.current;
         if (!element) return;

@@ -35,14 +35,18 @@ const fetchAlerts = async (location: Location | null): Promise<WeatherAlert[]> =
 
         const data = response.data;
         const alerts: WeatherAlert[] = [];
-        const now = new Date();
 
         if (!data?.hourly?.time) return [];
 
+        // Hourly times are local to the location and carry no offset, so compare
+        // them with the location's current local time in the same format.
+        const nowLocal = new Date(Date.now() + data.utc_offset_seconds * 1000)
+            .toISOString()
+            .slice(0, 16);
+
         // Scan next 48h for extreme conditions
         for (let i = 0; i < data.hourly.time.length; i++) {
-            const time = new Date(data.hourly.time[i]);
-            if (time < now) continue;
+            if (data.hourly.time[i] < nowLocal) continue;
 
             const temp = data.hourly.temperature_2m[i];
             const gusts = data.hourly.windgusts_10m?.[i] || 0;

@@ -16,7 +16,6 @@ npm run typecheck   # tsc --noEmit
 
 - There is no test suite.
 - ESLint has `no-undef` and `no-unused-vars` turned off, so only the type check catches undefined or unused identifiers. The dev server does not type-check.
-- `npm run server` (json-server with `current-db.json`) is a legacy mock API that the app does not use.
 
 Pushing to `main` deploys to GitHub Pages (`.github/workflows/main.yml`), and a type error fails that build. Lint does not run in CI. Vite's `base` is `/saappi/` only when `GITHUB_ACTIONS=true`, otherwise `/`.
 
